@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}CineBook{% endblock %}</title>
+</head>
+<body>
+    <header>
+        <h1>CineBook - Sistem Pemesanan Tiket Bioskop</h1>
+        <nav>
+            <a href="{{ url_for('index') }}">Daftar Film</a> |
+            <a href="{{ url_for('cari_pemesanan') }}">Cari Pemesanan</a> |
+            {% if admin_login %}
+                <a href="{{ url_for('admin_dashboard') }}">Dashboard Admin</a> |
+                <a href="{{ url_for('admin_film') }}">Kelola Film &amp; Jadwal</a> |
+                <a href="{{ url_for('admin_pemesanan') }}">Data Pemesanan</a> |
+                <a href="{{ url_for('admin_multilist') }}">Struktur Multilist</a> |
+                <form action="{{ url_for('admin_logout') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Logout ({{ admin_login }})</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('admin_login') }}">Login Admin</a>
+            {% endif %}
+        </nav>
+        <hr>
+    </header>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <section>
+                <h3>Pesan</h3>
+                <ul>
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+                <hr>
+            </section>
+        {% endif %}
+    {% endwith %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <hr>
+        <p>CineBook &mdash; Tugas Besar Struktur Data (Multilist Parent-Child)</p>
+    </footer>
+</body>
+</html>

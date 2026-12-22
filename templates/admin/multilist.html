@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Struktur Multilist - Admin CineBook{% endblock %}
+
+{% block content %}
+<h2>Struktur Data Multilist (Parent-Child)</h2>
+
+<table border="1" cellpadding="5" cellspacing="0">
+    <tr>
+        <th>Jumlah Parent (Film)</th>
+        <td>{{ jumlah_film }}</td>
+    </tr>
+    <tr>
+        <th>Jumlah Child (Jadwal)</th>
+        <td>{{ jumlah_jadwal }}</td>
+    </tr>
+</table>
+
+<h3>Diagram Pointer Aktual</h3>
+<pre>{{ diagram }}</pre>
+
+<h3>Detail Node Parent &amp; Child</h3>
+{% if daftar_film %}
+    <table border="1" cellpadding="5" cellspacing="0">
+        <thead>
+            <tr>
+                <th>ID Film</th>
+                <th>Judul</th>
+                <th>next (Film)</th>
+                <th>first_child (Jadwal)</th>
+                <th>Daftar Child (Jadwal &amp; next)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for film in daftar_film %}
+                <tr>
+                    <td>{{ film.id_film }}</td>
+                    <td>{{ film.judul }}</td>
+                    <td>{% if film.next_id is not none %}Film {{ film.next_id }}{% else %}None{% endif %}</td>
+                    <td>{% if film.first_child_id is not none %}Jadwal {{ film.first_child_id }}{% else %}None{% endif %}</td>
+                    <td>
+                        {% if film.jadwal %}
+                            <ul>
+                                {% for j in film.jadwal %}
+                                    <li>
+                                        Jadwal {{ j.id_jadwal }} | Studio {{ j.id_studio }} | {{ j.tanggal }} {{ j.jam_tayang }} | Rp {{ j.harga }}
+                                        &rarr; next: {% if j.next_id is not none %}Jadwal {{ j.next_id }}{% else %}None{% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            None
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Multilist masih kosong (First &rarr; None).</p>
+{% endif %}
+{% endblock %}

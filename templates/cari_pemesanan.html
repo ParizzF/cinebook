@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Cari Pemesanan - CineBook{% endblock %}
+
+{% block content %}
+<h2>Cari Data Pemesanan</h2>
+
+<form action="{{ url_for('cari_pemesanan') }}" method="get">
+    <label for="kode">Kode Booking:</label>
+    <input type="text" id="kode" name="kode" value="{{ kode }}" required>
+    <button type="submit">Cari</button>
+</form>
+
+<br>
+
+{% if dicari %}
+    {% if hasil %}
+        <h3>Hasil Pencarian</h3>
+        <table border="1" cellpadding="5" cellspacing="0">
+            <tr>
+                <th>Kode Booking</th>
+                <td>{{ hasil.kode_booking }}</td>
+            </tr>
+            <tr>
+                <th>Status</th>
+                <td>{{ hasil.status }}</td>
+            </tr>
+            <tr>
+                <th>Nama Pelanggan</th>
+                <td>{{ hasil.nama_pelanggan }}</td>
+            </tr>
+            <tr>
+                <th>Film</th>
+                <td>{{ hasil.judul_film }}</td>
+            </tr>
+            <tr>
+                <th>Studio</th>
+                <td>{{ hasil.nama_studio }}</td>
+            </tr>
+            <tr>
+                <th>Jadwal</th>
+                <td>{{ hasil.tanggal }} {{ hasil.jam_tayang }}</td>
+            </tr>
+            <tr>
+                <th>Kursi</th>
+                <td>{{ hasil.kursi | join(', ') }}</td>
+            </tr>
+            <tr>
+                <th>Total Harga</th>
+                <td>Rp {{ hasil.total_harga }}</td>
+            </tr>
+        </table>
+        <p><a href="{{ url_for('detail_pemesanan', kode_booking=hasil.kode_booking) }}">Lihat Detail Tiket</a></p>
+    {% else %}
+        <p>Pemesanan dengan kode booking <strong>{{ kode }}</strong> tidak ditemukan.</p>
+    {% endif %}
+{% endif %}
+{% endblock %}

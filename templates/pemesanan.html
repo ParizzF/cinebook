@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Detail Pemesanan {{ pemesanan.kode_booking }} - CineBook{% endblock %}
+
+{% block content %}
+<h2>Informasi Tiket &amp; Detail Pemesanan</h2>
+
+<table border="1" cellpadding="5" cellspacing="0">
+    <tr>
+        <th>Kode Booking</th>
+        <td><strong>{{ pemesanan.kode_booking }}</strong></td>
+    </tr>
+    <tr>
+        <th>Status</th>
+        <td>{{ pemesanan.status }}</td>
+    </tr>
+    <tr>
+        <th>Nama Pelanggan</th>
+        <td>{{ pemesanan.nama_pelanggan }}</td>
+    </tr>
+    <tr>
+        <th>Film</th>
+        <td>{{ pemesanan.judul_film }}</td>
+    </tr>
+    <tr>
+        <th>Studio</th>
+        <td>{{ pemesanan.nama_studio }}</td>
+    </tr>
+    <tr>
+        <th>Tanggal &amp; Jam</th>
+        <td>{{ pemesanan.tanggal }} {{ pemesanan.jam_tayang }}</td>
+    </tr>
+    <tr>
+        <th>Kursi</th>
+        <td>{{ pemesanan.kursi | join(', ') }} ({{ pemesanan.jumlah_tiket }} tiket)</td>
+    </tr>
+    <tr>
+        <th>Harga per Tiket</th>
+        <td>Rp {{ pemesanan.harga }}</td>
+    </tr>
+    <tr>
+        <th>Total Harga</th>
+        <td><strong>Rp {{ pemesanan.total_harga }}</strong></td>
+    </tr>
+    <tr>
+        <th>Waktu Pemesanan</th>
+        <td>{{ pemesanan.waktu_pemesanan }}</td>
+    </tr>
+</table>
+
+{% if pemesanan.status == 'BERHASIL' %}
+    <br>
+    <form action="{{ url_for('batalkan_pemesanan_pelanggan', kode_booking=pemesanan.kode_booking) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Batalkan Pemesanan</button>
+    </form>
+{% endif %}
+
+<p><a href="{{ url_for('index') }}">Kembali ke Daftar Film</a></p>
+{% endblock %}

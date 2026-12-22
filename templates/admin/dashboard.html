@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Admin - CineBook{% endblock %}
+
+{% block content %}
+<h2>Dashboard Administrator</h2>
+
+<table border="1" cellpadding="5" cellspacing="0">
+    <tr>
+        <th>Jumlah Film (Parent)</th>
+        <td>{{ jumlah_film }}</td>
+    </tr>
+    <tr>
+        <th>Jumlah Jadwal (Child)</th>
+        <td>{{ jumlah_jadwal }}</td>
+    </tr>
+    <tr>
+        <th>Jumlah Tiket Terjual (Aktif)</th>
+        <td>{{ statistik.tiket_terjual }}</td>
+    </tr>
+    <tr>
+        <th>Total Pendapatan (Aktif)</th>
+        <td>Rp {{ statistik.total_pendapatan }}</td>
+    </tr>
+    <tr>
+        <th>Pemesanan Aktif</th>
+        <td>{{ statistik.pemesanan_aktif }}</td>
+    </tr>
+    <tr>
+        <th>Pemesanan Dibatalkan</th>
+        <td>{{ statistik.pemesanan_batal }}</td>
+    </tr>
+</table>
+
+<h3>Menu Admin</h3>
+<ul>
+    <li><a href="{{ url_for('admin_film') }}">Kelola Film &amp; Jadwal</a></li>
+    <li><a href="{{ url_for('admin_pemesanan') }}">Lihat Data Pemesanan</a></li>
+    <li><a href="{{ url_for('admin_multilist') }}">Lihat Struktur Multilist</a></li>
+</ul>
+{% endblock %}

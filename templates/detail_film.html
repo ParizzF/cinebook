@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ film.judul }} - CineBook{% endblock %}
+
+{% block content %}
+<h2>{{ film.judul }}</h2>
+
+<table border="1" cellpadding="5" cellspacing="0">
+    <tr>
+        <th>Genre</th>
+        <td>{{ film.genre }}</td>
+    </tr>
+    <tr>
+        <th>Durasi</th>
+        <td>{{ film.durasi }} menit</td>
+    </tr>
+    <tr>
+        <th>Rating Usia</th>
+        <td>{{ film.rating_usia }}</td>
+    </tr>
+    <tr>
+        <th>Sinopsis</th>
+        <td>{{ film.sinopsis }}</td>
+    </tr>
+</table>
+
+<h3>Jadwal Tayang</h3>
+
+{% if daftar_jadwal %}
+    <table border="1" cellpadding="5" cellspacing="0">
+        <thead>
+            <tr>
+                <th>ID Jadwal</th>
+                <th>Studio</th>
+                <th>Tanggal</th>
+                <th>Jam Tayang</th>
+                <th>Harga</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for jadwal in daftar_jadwal %}
+                <tr>
+                    <td>{{ jadwal.id_jadwal }}</td>
+                    <td>{{ jadwal.nama_studio }}</td>
+                    <td>{{ jadwal.tanggal }}</td>
+                    <td>{{ jadwal.jam_tayang }}</td>
+                    <td>Rp {{ jadwal.harga }}</td>
+                    <td>
+                        {% if jadwal.sudah_lewat %}
+                            Sudah Lewat
+                        {% else %}
+                            Tersedia
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if jadwal.sudah_lewat %}
+                            Tidak dapat dipesan
+                        {% else %}
+                            <a href="{{ url_for('pilih_kursi', id_jadwal=jadwal.id_jadwal) }}">Pilih Kursi</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Belum ada jadwal tayang untuk film ini.</p>
+{% endif %}
+
+<p><a href="{{ url_for('index') }}">Kembali ke Daftar Film</a></p>
+{% endblock %}
