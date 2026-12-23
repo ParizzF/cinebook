@@ -1,0 +1,21 @@
+{% if total > 0 %}
+<div class="pagination">
+    <div>
+        Halaman <strong>{{ page }}</strong> dari <strong>{{ total_pages }}</strong> &bull; Total <strong>{{ total }}</strong> data
+    </div>
+    <div class="pagination-links">
+        {% set prev_args = dict(request.args.to_dict(), page=page-1) %}
+        {% set next_args = dict(request.args.to_dict(), page=page+1) %}
+        <a class="page-btn {% if page <= 1 %}disabled{% endif %}" href="{{ url_for(request.endpoint, **prev_args) }}">&larr; Sebelumnya</a>
+
+        {% set start_p = [1, page - 2] | max %}
+        {% set end_p = [total_pages, page + 2] | min %}
+        {% for p in range(start_p, end_p + 1) %}
+            {% set p_args = dict(request.args.to_dict(), page=p) %}
+            <a class="page-btn {% if p == page %}active{% endif %}" href="{{ url_for(request.endpoint, **p_args) }}">{{ p }}</a>
+        {% endfor %}
+
+        <a class="page-btn {% if page >= total_pages %}disabled{% endif %}" href="{{ url_for(request.endpoint, **next_args) }}">Berikutnya &rarr;</a>
+    </div>
+</div>
+{% endif %}

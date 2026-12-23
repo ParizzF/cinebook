@@ -1,0 +1,54 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Tarif Tiket - Admin CineBook{% endblock %}
+{% block breadcrumb %}Tarif Tiket{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Pengelolaan Tarif Tiket</h1>
+        <p class="page-subtitle">Perubahan tarif hanya berlaku untuk jadwal baru dan tidak mengubah riwayat transaksi.</p>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom:18px;">
+    <h3 class="section-title">Perbandingan Tarif Berdasarkan Tipe Studio &amp; Kategori Hari</h3>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Tipe Studio</th>
+                    <th>Kategori Hari</th>
+                    <th>Tarif Saat Ini &amp; Ubah (Rp)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tarif in daftar_tarif %}
+                    <tr>
+                        <td><span class="badge badge-accent">{{ tarif.tipe_studio }}</span></td>
+                        <td>{{ tarif.label_kategori }}</td>
+                        <td>
+                            <form class="inline-form" action="{{ url_for('admin_ubah_tarif', id_tarif=tarif.id_tarif) }}" method="post">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="number" name="harga" value="{{ tarif.harga }}" min="1" required>
+                                <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card" style="max-width:460px;">
+    <h3 class="section-title">Biaya Layanan Simulasi</h3>
+    <form action="{{ url_for('admin_ubah_biaya_layanan') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label for="biaya_layanan_per_tiket">Biaya Layanan per Tiket (Rp)</label>
+            <input type="number" id="biaya_layanan_per_tiket" name="biaya_layanan_per_tiket" value="{{ biaya_layanan }}" min="0" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Simpan Biaya Layanan</button>
+    </form>
+</div>
+{% endblock %}

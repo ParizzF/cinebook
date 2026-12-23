@@ -2,79 +2,138 @@
 {% block title %}Pilih Kursi - {{ film.judul }} - CineBook{% endblock %}
 
 {% block content %}
-<h2>Pilih Kursi &amp; Pemesanan Tiket</h2>
-
-<table border="1" cellpadding="5" cellspacing="0">
-    <tr>
-        <th>Film</th>
-        <td>{{ film.judul }}</td>
-    </tr>
-    <tr>
-        <th>Studio</th>
-        <td>{{ nama_studio }}</td>
-    </tr>
-    <tr>
-        <th>Tanggal</th>
-        <td>{{ jadwal.tanggal }}</td>
-    </tr>
-    <tr>
-        <th>Jam Tayang</th>
-        <td>{{ jadwal.jam_tayang }}</td>
-    </tr>
-    <tr>
-        <th>Harga per Tiket</th>
-        <td>Rp {{ jadwal.harga }}</td>
-    </tr>
-</table>
-
-<br>
+<div class="page-header">
+    <div>
+        <h2>Pilih Kursi</h2>
+        <p class="page-subtitle">{{ film.judul }} &bull; {{ nama_studio }} &bull; {{ jadwal.tanggal }} {{ jadwal.jam_tayang }}</p>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('detail_film', id_film=film.id_film) }}">&larr; Kembali</a>
+</div>
 
 {% if sudah_lewat %}
-    <p><strong>Jadwal ini sudah lewat dan tidak dapat dipesan.</strong></p>
+    <div class="empty-state">
+        <p><strong>Jadwal ini sudah lewat dan tidak dapat dipesan.</strong></p>
+        <a class="btn btn-secondary" href="{{ url_for('detail_film', id_film=film.id_film) }}">Pilih Jadwal Lain</a>
+    </div>
+{% elif not customer %}
+    <div class="card" style="text-align: center; padding: 36px 24px;">
+        <h3 class="section-title">Login Diperlukan untuk Memesan Tiket</h3>
+        <p class="muted" style="max-width: 480px; margin: 0 auto 20px;">
+            Silakan login menggunakan akun pelanggan Anda agar data pemesan otomatis terisi dan tiket tersimpan di riwayat akun Anda.
+        </p>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <a class="btn btn-primary" href="{{ url_for('customer_login', next=request.path) }}">Login Pelanggan</a>
+            <a class="btn btn-secondary" href="{{ url_for('customer_registrasi') }}">Registrasi Akun Baru</a>
+        </div>
+    </div>
 {% else %}
-    <form action="{{ url_for('simpan_pemesanan') }}" method="post">
+    <form action="{{ url_for('konfirmasi_pemesanan') }}" method="post" id="form-kursi">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="id_jadwal" value="{{ jadwal.id_jadwal }}">
 
-        <h3>Denah Kursi (Layar di Atas)</h3>
-        <table border="1" cellpadding="5" cellspacing="0">
-            <thead>
-                <tr>
-                    <th>Baris</th>
-                    <th colspan="8">Kolom 1 - 8</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for baris in denah %}
-                    <tr>
-                        <th>{{ baris.baris }}</th>
-                        {% for k in baris.kursi %}
-                            <td>
-                                {% if k.terpesan %}
-                                    <span>{{ k.nomor }} (Terisi)</span>
+        <div class="seat-layout">
+            <div class="card">
+                <div class="screen-wrap">
+                    <div class="screen-bar"></div>
+                    <div class="screen-label">LAYAR BIOSKOP</div>
+                </div>
+
+                <div class="seat-map">
+                    {% for baris in denah %}
+                        <div class="seat-row">
+                            <span class="row-label">{{ baris.baris }}</span>
+                            {% for k in baris.kursi %}
+                                {% if k.status == 'TERPESAN' %}
+                                    <span class="seat-taken" title="{{ k.nomor }} sudah terpesan">{{ k.nomor }}</span>
+                                {% elif k.status == 'DIKUNCI' %}
+                                    <span class="seat-locked" title="{{ k.nomor }} sedang dikunci sementara">{{ k.nomor }}</span>
                                 {% else %}
-                                    <label>
-                                        <input type="checkbox" name="kursi" value="{{ k.nomor }}">
-                                        {{ k.nomor }}
+                                    <label class="seat-item" title="Kursi {{ k.nomor }}">
+                                        <input type="checkbox" name="kursi" value="{{ k.nomor }}" class="kursi-checkbox">
+                                        <span class="seat-box">{{ k.nomor }}</span>
                                     </label>
                                 {% endif %}
-                            </td>
-                        {% endfor %}
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                            {% endfor %}
+                            <span class="row-label">{{ baris.baris }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
 
-        <h3>Data Pelanggan</h3>
-        <p>
-            <label for="nama_pelanggan">Nama Pelanggan:</label><br>
-            <input type="text" id="nama_pelanggan" name="nama_pelanggan" required>
-        </p>
+                <div class="seat-legend">
+                    <span class="legend-item"><span class="legend-dot available"></span> Tersedia</span>
+                    <span class="legend-item"><span class="legend-dot selected"></span> Dipilih</span>
+                    <span class="legend-item"><span class="legend-dot locked"></span> Dikunci Sementara</span>
+                    <span class="legend-item"><span class="legend-dot taken"></span> Terpesan</span>
+                </div>
+            </div>
 
-        <p><em>Total harga dihitung otomatis oleh sistem berdasarkan jumlah kursi yang dipilih. Pembayaran berupa simulasi.</em></p>
-        <button type="submit">Pesan Tiket</button>
+            <aside class="card">
+                <h3 class="section-title">Ringkasan Pilihan</h3>
+                <div class="summary-row">
+                    <span class="muted">Film</span>
+                    <strong>{{ film.judul }}</strong>
+                </div>
+                <div class="summary-row">
+                    <span class="muted">Studio</span>
+                    <span>{{ nama_studio }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="muted">Jadwal</span>
+                    <span>{{ jadwal.tanggal }} {{ jadwal.jam_tayang }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="muted">Harga / Tiket</span>
+                    <span>Rp {{ "{:,}".format(jadwal.harga).replace(",", ".") }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="muted">Biaya Layanan / Tiket</span>
+                    <span>Rp {{ "{:,}".format(biaya_layanan_per_tiket).replace(",", ".") }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="muted">Kursi Dipilih</span>
+                    <strong id="label-kursi">-</strong>
+                </div>
+                <div class="summary-total">
+                    <span>Estimasi Total</span>
+                    <span id="label-total">Rp 0</span>
+                </div>
+
+                <div style="margin: 12px 0 18px; padding: 12px; border-radius: var(--radius-sm); background: var(--bg-elev); border: 1px solid var(--border-soft); font-size: 0.85rem;">
+                    <div class="muted" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px;">Pemesan (dari akun login)</div>
+                    <div><strong>{{ customer.nama_lengkap }}</strong></div>
+                    <div class="muted">{{ customer.email }} &bull; {{ customer.nomor_hp }}</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-block">Lanjut ke Ringkasan</button>
+                <p class="muted" style="font-size: 0.78rem; margin: 10px 0 0; text-align: center;">
+                    Total akhir diverifikasi otomatis oleh backend. Pembayaran berupa simulasi.
+                </p>
+            </aside>
+        </div>
     </form>
-{% endif %}
 
-<p><a href="{{ url_for('detail_film', id_film=film.id_film) }}">Kembali ke Detail Film</a></p>
+    <script>
+        (function () {
+            var harga = {{ jadwal.harga | int }};
+            var biayaLayanan = {{ biaya_layanan_per_tiket | int }};
+            var checkboxes = document.querySelectorAll('.kursi-checkbox');
+            var labelKursi = document.getElementById('label-kursi');
+            var labelTotal = document.getElementById('label-total');
+
+            function updateSummary() {
+                var dipilih = [];
+                checkboxes.forEach(function (cb) {
+                    if (cb.checked) dipilih.push(cb.value);
+                });
+                labelKursi.textContent = dipilih.length ? dipilih.join(', ') : '-';
+                labelTotal.textContent = 'Rp ' + (dipilih.length * (harga + biayaLayanan)).toLocaleString('id-ID');
+            }
+
+            checkboxes.forEach(function (cb) {
+                cb.addEventListener('change', updateSummary);
+            });
+            updateSummary();
+        })();
+    </script>
+{% endif %}
 {% endblock %}

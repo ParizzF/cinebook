@@ -1,40 +1,132 @@
-{% extends "base.html" %}
-{% block title %}Dashboard Admin - CineBook{% endblock %}
+{% extends "admin/base_admin.html" %}
+{% block title %}Dashboard - Admin CineBook{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
 
 {% block content %}
-<h2>Dashboard Administrator</h2>
+<div class="page-header">
+    <div>
+        <h1>Dashboard Administrator</h1>
+        <p class="page-subtitle">Ringkasan data aktual CineBook dari Multilist dan SQLite.</p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn btn-primary btn-sm" href="{{ url_for('admin_form_tambah_film') }}">+ Tambah Film</a>
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_form_tambah_jadwal') }}">+ Tambah Jadwal</a>
+    </div>
+</div>
 
-<table border="1" cellpadding="5" cellspacing="0">
-    <tr>
-        <th>Jumlah Film (Parent)</th>
-        <td>{{ jumlah_film }}</td>
-    </tr>
-    <tr>
-        <th>Jumlah Jadwal (Child)</th>
-        <td>{{ jumlah_jadwal }}</td>
-    </tr>
-    <tr>
-        <th>Jumlah Tiket Terjual (Aktif)</th>
-        <td>{{ statistik.tiket_terjual }}</td>
-    </tr>
-    <tr>
-        <th>Total Pendapatan (Aktif)</th>
-        <td>Rp {{ statistik.total_pendapatan }}</td>
-    </tr>
-    <tr>
-        <th>Pemesanan Aktif</th>
-        <td>{{ statistik.pemesanan_aktif }}</td>
-    </tr>
-    <tr>
-        <th>Pemesanan Dibatalkan</th>
-        <td>{{ statistik.pemesanan_batal }}</td>
-    </tr>
-</table>
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total Film</div>
+        <div class="stat-value">{{ jumlah_film }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Film Sedang Tayang</div>
+        <div class="stat-value">{{ film_tayang }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Jadwal Aktif</div>
+        <div class="stat-value">{{ jadwal_aktif }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Tiket Terjual</div>
+        <div class="stat-value">{{ statistik.tiket_terjual }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Menunggu Pembayaran</div>
+        <div class="stat-value">{{ statistik.pemesanan_menunggu }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Total Pendapatan</div>
+        <div class="stat-value accent">Rp {{ "{:,}".format(statistik.total_pendapatan).replace(",", ".") }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Total Biaya Layanan</div>
+        <div class="stat-value">Rp {{ "{:,}".format(statistik.total_biaya_layanan).replace(",", ".") }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Pelanggan Terdaftar</div>
+        <div class="stat-value">{{ jumlah_customer }}</div>
+    </div>
+</div>
 
-<h3>Menu Admin</h3>
-<ul>
-    <li><a href="{{ url_for('admin_film') }}">Kelola Film &amp; Jadwal</a></li>
-    <li><a href="{{ url_for('admin_pemesanan') }}">Lihat Data Pemesanan</a></li>
-    <li><a href="{{ url_for('admin_multilist') }}">Lihat Struktur Multilist</a></li>
-</ul>
+<div class="dash-grid">
+    <div class="card">
+        <h3 class="section-title">Grafik Penjualan per Film (Status BERHASIL)</h3>
+        {% if grafik_film and maks_pendapatan > 0 %}
+            <div class="chart-list">
+                {% for g in grafik_film %}
+                    <div>
+                        <div class="chart-row-head">
+                            <span><strong>{{ g.judul }}</strong> <span class="muted">({{ g.tiket_terjual }} tiket)</span></span>
+                            <span style="color:var(--adm-accent); font-weight:700;">Rp {{ "{:,}".format(g.pendapatan).replace(",", ".") }}</span>
+                        </div>
+                        <div class="chart-track">
+                            <div class="chart-fill" style="width: {{ (g.pendapatan / maks_pendapatan * 100) | round(1) }}%;"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">Belum ada transaksi berstatus BERHASIL untuk ditampilkan pada grafik.</div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3 class="section-title">Akses Cepat</h3>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+            <a class="btn btn-secondary" style="justify-content:flex-start;" href="{{ url_for('admin_film') }}">Kelola Data Film &rarr;</a>
+            <a class="btn btn-secondary" style="justify-content:flex-start;" href="{{ url_for('admin_jadwal') }}">Kelola Jadwal Tayang &rarr;</a>
+            <a class="btn btn-secondary" style="justify-content:flex-start;" href="{{ url_for('admin_tarif') }}">Atur Tarif Tiket &rarr;</a>
+            <a class="btn btn-secondary" style="justify-content:flex-start;" href="{{ url_for('admin_pemesanan') }}">Monitor Pemesanan &rarr;</a>
+            <a class="btn btn-secondary" style="justify-content:flex-start;" href="{{ url_for('admin_multilist') }}">Visualisasi Multilist &rarr;</a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="page-header" style="margin-bottom:12px;">
+        <h3 class="section-title" style="margin:0;">Transaksi Terbaru</h3>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_pemesanan') }}">Lihat Semua</a>
+    </div>
+    {% if transaksi_terbaru %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Kode Booking</th>
+                        <th>Pelanggan</th>
+                        <th>Film</th>
+                        <th>Tiket</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in transaksi_terbaru %}
+                        <tr>
+                            <td><strong style="font-family:var(--adm-mono); color:var(--adm-accent);">{{ p.kode_booking }}</strong></td>
+                            <td>{{ p.nama_pelanggan }}</td>
+                            <td>{{ p.judul_film }}</td>
+                            <td>{{ p.jumlah_tiket }}</td>
+                            <td>Rp {{ "{:,}".format(p.total_harga).replace(",", ".") }}</td>
+                            <td>
+                                {% if p.status == 'BERHASIL' %}
+                                    <span class="badge badge-success">{{ p.status }}</span>
+                                {% elif p.status == 'MENUNGGU_PEMBAYARAN' %}
+                                    <span class="badge badge-accent">{{ p.status }}</span>
+                                {% else %}
+                                    <span class="badge badge-danger">{{ p.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td><a class="btn btn-secondary btn-sm" href="{{ url_for('admin_detail_pemesanan', id_pemesanan=p.id_pemesanan) }}">Detail</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">Belum ada transaksi pemesanan.</div>
+    {% endif %}
+</div>
 {% endblock %}

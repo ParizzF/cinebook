@@ -1,0 +1,80 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Detail Film - Admin CineBook{% endblock %}
+{% block breadcrumb %}Detail Film{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ film.judul }}</h1>
+        <p class="page-subtitle">Detail node parent Film #{{ film.id_film }} beserta daftar child jadwalnya.</p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_form_ubah_film', id_film=film.id_film) }}">Ubah Film</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('admin_form_tambah_jadwal') }}">+ Tambah Jadwal</a>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_film') }}">&larr; Kembali</a>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom:18px;">
+    <div class="detail-kv">
+        <div>
+            <div class="detail-kv-label">Genre</div>
+            <div class="detail-kv-val">{{ film.genre or '-' }}</div>
+        </div>
+        <div>
+            <div class="detail-kv-label">Durasi</div>
+            <div class="detail-kv-val">{{ film.durasi }} menit</div>
+        </div>
+        <div>
+            <div class="detail-kv-label">Rating Usia</div>
+            <div class="detail-kv-val"><span class="badge badge-accent">{{ film.rating_usia or 'SU' }}</span></div>
+        </div>
+        <div>
+            <div class="detail-kv-label">Jumlah Jadwal (Child)</div>
+            <div class="detail-kv-val">{{ daftar_jadwal | length }}</div>
+        </div>
+    </div>
+    <div style="margin-top:16px;">
+        <div class="detail-kv-label">Sinopsis</div>
+        <p class="muted" style="margin:6px 0 0;">{{ film.sinopsis or 'Sinopsis belum tersedia.' }}</p>
+    </div>
+</div>
+
+<div class="card">
+    <h3 class="section-title">Jadwal Tayang</h3>
+    {% if daftar_jadwal %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Studio</th>
+                        <th>Tanggal</th>
+                        <th>Jam</th>
+                        <th>Harga</th>
+                        <th>Kursi Terisi</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for j in daftar_jadwal %}
+                        <tr>
+                            <td><span class="badge">#{{ j.id_jadwal }}</span></td>
+                            <td>{{ j.nama_studio }}</td>
+                            <td>{{ j.tanggal }}</td>
+                            <td>{{ j.jam_tayang }}</td>
+                            <td>Rp {{ "{:,}".format(j.harga).replace(",", ".") }}</td>
+                            <td>{{ j.terisi }} / 48</td>
+                            <td>
+                                <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_form_ubah_jadwal', id_jadwal=j.id_jadwal) }}">Ubah</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">Belum ada jadwal tayang untuk film ini.</div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Registrasi Pelanggan - CineBook{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+    <div class="card auth-card">
+        <h2>Buat Akun CineBook</h2>
+        <p class="page-subtitle" style="margin-bottom: 20px;">Daftar sekali untuk pemesanan tiket yang lebih cepat.</p>
+
+        <form action="{{ url_for('customer_registrasi') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label for="nama_lengkap">Nama Lengkap</label>
+                <input type="text" id="nama_lengkap" name="nama_lengkap" placeholder="Nama lengkap Anda" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="nama@email.com" required>
+            </div>
+            <div class="form-group">
+                <label for="nomor_hp">Nomor HP</label>
+                <input type="text" id="nomor_hp" name="nomor_hp" placeholder="08xxxxxxxxxx" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password (minimal 6 karakter)</label>
+                <input type="password" id="password" name="password" minlength="6" placeholder="Minimal 6 karakter" required>
+            </div>
+            <div class="form-group">
+                <label for="konfirmasi_password">Konfirmasi Password</label>
+                <input type="password" id="konfirmasi_password" name="konfirmasi_password" minlength="6" placeholder="Ulangi password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg btn-block">Daftar</button>
+        </form>
+
+        <div class="auth-footer">
+            Sudah punya akun? <a href="{{ url_for('customer_login') }}">Login di sini</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

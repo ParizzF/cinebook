@@ -2,51 +2,64 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}CineBook{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <header>
-        <h1>CineBook - Sistem Pemesanan Tiket Bioskop</h1>
-        <nav>
-            <a href="{{ url_for('index') }}">Daftar Film</a> |
-            <a href="{{ url_for('cari_pemesanan') }}">Cari Pemesanan</a> |
-            {% if admin_login %}
-                <a href="{{ url_for('admin_dashboard') }}">Dashboard Admin</a> |
-                <a href="{{ url_for('admin_film') }}">Kelola Film &amp; Jadwal</a> |
-                <a href="{{ url_for('admin_pemesanan') }}">Data Pemesanan</a> |
-                <a href="{{ url_for('admin_multilist') }}">Struktur Multilist</a> |
-                <form action="{{ url_for('admin_logout') }}" method="post">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit">Logout ({{ admin_login }})</button>
-                </form>
-            {% else %}
-                <a href="{{ url_for('admin_login') }}">Login Admin</a>
-            {% endif %}
-        </nav>
-        <hr>
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="brand-mark">C</span>
+                <span>Cine<span class="accent">Book</span></span>
+            </a>
+            <nav class="nav-links">
+                <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">Beranda</a>
+                <a class="nav-link" href="{{ url_for('index') }}#katalog-film">Daftar Film</a>
+                {% if admin_login %}
+                    <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Dashboard Admin</a>
+                    <a class="nav-link {% if request.endpoint == 'cari_pemesanan' %}active{% endif %}" href="{{ url_for('cari_pemesanan') }}">Cari Tiket</a>
+                    <form class="nav-form" action="{{ url_for('admin_logout') }}" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-danger btn-sm">Logout ({{ admin_login }})</button>
+                    </form>
+                {% elif customer_login %}
+                    <a class="nav-link {% if request.endpoint == 'riwayat_pemesanan' %}active{% endif %}" href="{{ url_for('riwayat_pemesanan') }}">Riwayat</a>
+                    <a class="nav-link {% if request.endpoint == 'cari_pemesanan' %}active{% endif %}" href="{{ url_for('cari_pemesanan') }}">Cari Tiket</a>
+                    <a class="nav-link {% if request.endpoint == 'customer_profil' %}active{% endif %}" href="{{ url_for('customer_profil') }}">Profil</a>
+                    <form class="nav-form" action="{{ url_for('customer_logout') }}" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-ghost btn-sm">Logout</button>
+                    </form>
+                {% else %}
+                    <a class="nav-link" href="{{ url_for('admin_login') }}">Admin</a>
+                    <a class="btn btn-ghost btn-sm" href="{{ url_for('customer_login') }}">Login</a>
+                    <a class="btn btn-primary btn-sm" href="{{ url_for('customer_registrasi') }}">Registrasi</a>
+                {% endif %}
+            </nav>
+        </div>
     </header>
 
-    {% with messages = get_flashed_messages() %}
-        {% if messages %}
-            <section>
-                <h3>Pesan</h3>
-                <ul>
-                    {% for message in messages %}
-                        <li>{{ message }}</li>
-                    {% endfor %}
-                </ul>
-                <hr>
-            </section>
-        {% endif %}
-    {% endwith %}
+    <main class="main-content">
+        <div class="container">
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="flash-list">
+                        {% for message in messages %}
+                            <div class="flash-item">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
 
-    <main>
-        {% block content %}{% endblock %}
+            {% block content %}{% endblock %}
+        </div>
     </main>
 
-    <footer>
-        <hr>
-        <p>CineBook &mdash; Tugas Besar Struktur Data (Multilist Parent-Child)</p>
+    <footer class="footer">
+        <div class="container">
+            <p>CineBook &mdash; Pengalaman Pemesanan Tiket Bioskop Modern &bull; Struktur Data Multilist Parent-Child</p>
+        </div>
     </footer>
 </body>
 </html>

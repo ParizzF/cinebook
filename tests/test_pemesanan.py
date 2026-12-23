@@ -3,12 +3,15 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta
 
+from werkzeug.security import generate_password_hash
+
 from database import (
     buat_koneksi,
     hapus_film_db,
     hapus_jadwal_db,
     inisialisasi_database,
     muat_multilist_dari_db,
+    simpan_customer_db,
     simpan_film_db,
     simpan_jadwal_db,
 )
@@ -37,6 +40,23 @@ class TestPemesananDanSinkronisasi(unittest.TestCase):
         finally:
             conn.close()
 
+        self.id_customer = simpan_customer_db(
+            "Budi Santoso",
+            "budi@example.com",
+            "081234567890",
+            generate_password_hash("rahasia123"),
+            datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            db_path=self.db_path,
+        )
+        self.id_customer2 = simpan_customer_db(
+            "Siti Rahma",
+            "siti@example.com",
+            "089876543210",
+            generate_password_hash("rahasia123"),
+            datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            db_path=self.db_path,
+        )
+
         self.tanggal_besok = (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d")
         self.tanggal_kemarin = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
 
@@ -53,45 +73,51 @@ class TestPemesananDanSinkronisasi(unittest.TestCase):
             os.remove(self.db_path)
 
     def test_pemesanan_berhasil_dan_total_harga_benar(self):
+        # 3 tiket x 50.000 = 150.000 subtotal + 3 x 3.000 = 9.000 biaya layanan = 159.000 total
         berhasil, pesan, hasil = buat_pemesanan(
-            self.id_jadwal, "Budi", ["A1", "A2", "B3"], db_path=self.db_path
+            self.id_jadwal, self.id_customer, ["A1", "A2", "B3"], db_path=self.db_path
         )
         self.assertTrue(berhasil, pesan)
-        self.assertEqual(hasil["total_harga"], 150000)
+        self.assertEqual(hasil["subtotal"], 150000)
+        self.assertEqual(hasil["biaya_layanan"], 9000)
+        self.assertEqual(hasil["total_harga"], 159000)
         self.assertTrue(hasil["kode_booking"].startswith("CB-"))
 
         data = ambil_pemesanan_by_kode(hasil["kode_booking"], db_path=self.db_path)
         self.assertIsNotNone(data)
+        self.assertEqual(data["id_customer"], self.id_customer)
+        self.assertEqual(data["nama_pelanggan"], "Budi Santoso")
+        self.assertEqual(data["email_customer"], "budi@example.com")
         self.assertEqual(data["kursi"], ["A1", "A2", "B3"])
-        self.assertEqual(data["status"], "BERHASIL")
+        self.assertEqual(data["status"], "MENUNGGU_PEMBAYARAN")
 
     def test_kursi_sudah_terisi_ditolak(self):
-        ok1, _, _ = buat_pemesanan(self.id_jadwal, "Ani", ["C1", "C2"], db_path=self.db_path)
+        ok1, _, _ = buat_pemesanan(self.id_jadwal, self.id_customer, ["C1", "C2"], db_path=self.db_path)
         self.assertTrue(ok1)
 
-        ok2, pesan, _ = buat_pemesanan(self.id_jadwal, "Dodi", ["C2", "C3"], db_path=self.db_path)
+        ok2, pesan, _ = buat_pemesanan(self.id_jadwal, self.id_customer2, ["C2", "C3"], db_path=self.db_path)
         self.assertFalse(ok2)
         self.assertIn("C2", pesan)
 
     def test_kursi_tidak_valid_dan_duplikat_ditolak(self):
-        ok1, pesan1, _ = buat_pemesanan(self.id_jadwal, "Eka", ["Z9"], db_path=self.db_path)
+        ok1, pesan1, _ = buat_pemesanan(self.id_jadwal, self.id_customer, ["Z9"], db_path=self.db_path)
         self.assertFalse(ok1)
         self.assertIn("tidak valid", pesan1)
 
-        ok2, pesan2, _ = buat_pemesanan(self.id_jadwal, "Fajar", ["A1", "A1"], db_path=self.db_path)
+        ok2, pesan2, _ = buat_pemesanan(self.id_jadwal, self.id_customer, ["A1", "A1"], db_path=self.db_path)
         self.assertFalse(ok2)
         self.assertIn("lebih dari satu kali", pesan2)
 
-        ok3, _, _ = buat_pemesanan(self.id_jadwal, "Gina", [], db_path=self.db_path)
+        ok3, _, _ = buat_pemesanan(self.id_jadwal, self.id_customer, [], db_path=self.db_path)
         self.assertFalse(ok3)
 
     def test_jadwal_lewat_ditolak(self):
-        ok, pesan, _ = buat_pemesanan(self.id_jadwal_lewat, "Hadi", ["A1"], db_path=self.db_path)
+        ok, pesan, _ = buat_pemesanan(self.id_jadwal_lewat, self.id_customer, ["A1"], db_path=self.db_path)
         self.assertFalse(ok)
         self.assertIn("lewat", pesan)
 
     def test_pembatalan_mengembalikan_kursi(self):
-        ok1, _, hasil = buat_pemesanan(self.id_jadwal, "Indra", ["D1", "D2"], db_path=self.db_path)
+        ok1, _, hasil = buat_pemesanan(self.id_jadwal, self.id_customer, ["D1", "D2"], db_path=self.db_path)
         self.assertTrue(ok1)
         self.assertEqual(ambil_kursi_terpesan(self.id_jadwal, db_path=self.db_path), {"D1", "D2"})
 
@@ -105,7 +131,7 @@ class TestPemesananDanSinkronisasi(unittest.TestCase):
         self.assertEqual(statistik["total_pendapatan"], 0)
 
         # Kursi dapat dipesan ulang setelah dibatalkan
-        ok2, _, _ = buat_pemesanan(self.id_jadwal, "Joko", ["D1"], db_path=self.db_path)
+        ok2, _, _ = buat_pemesanan(self.id_jadwal, self.id_customer2, ["D1"], db_path=self.db_path)
         self.assertTrue(ok2)
 
     def test_jadwal_bentrok(self):

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Ringkasan Pemesanan - CineBook{% endblock %}
+
+{% block content %}
+<div class="ticket-wrap">
+    <div class="page-header">
+        <div>
+            <h2>Ringkasan &amp; Konfirmasi Pemesanan</h2>
+            <p class="page-subtitle">Periksa rincian pesanan dan pilih metode pembayaran simulasi. Kursi akan dikunci selama 10 menit.</p>
+        </div>
+    </div>
+
+    <form action="{{ url_for('simpan_pemesanan') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="id_jadwal" value="{{ jadwal.id_jadwal }}">
+        {% for nomor in kursi %}
+            <input type="hidden" name="kursi" value="{{ nomor }}">
+        {% endfor %}
+
+        <div class="ticket-card">
+            <div class="ticket-head">
+                <div>
+                    <div class="ticket-code-label">Film Pilihan</div>
+                    <div style="font-size: 1.45rem; font-weight: 800;">{{ film.judul }}</div>
+                    <div class="muted" style="font-size: 0.9rem;">{{ nama_studio }} &bull; {{ jadwal.tanggal }} {{ jadwal.jam_tayang }}</div>
+                </div>
+                <span class="badge badge-accent">Ringkasan</span>
+            </div>
+
+            <div class="ticket-body">
+                <div class="ticket-grid" style="margin-bottom: 18px;">
+                    <div>
+                        <div class="ticket-field-label">Nama Pemesan</div>
+                        <div class="ticket-field-value">{{ customer.nama_lengkap }}</div>
+                    </div>
+                    <div>
+                        <div class="ticket-field-label">Kontak</div>
+                        <div class="ticket-field-value" style="font-size: 0.92rem;">{{ customer.email }}</div>
+                        <div class="muted" style="font-size: 0.85rem;">{{ customer.nomor_hp }}</div>
+                    </div>
+                    <div>
+                        <div class="ticket-field-label">Kursi Dipilih ({{ rincian.jumlah_tiket }} tiket)</div>
+                        <div class="seat-chips">
+                            {% for nomor in kursi %}
+                                <span class="seat-chip">{{ nomor }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div>
+                        <div class="ticket-field-label">Harga per Tiket</div>
+                        <div class="ticket-field-value">Rp {{ "{:,}".format(rincian.harga_tiket).replace(",", ".") }}</div>
+                    </div>
+                </div>
+
+                <div class="summary-row">
+                    <span class="muted">Subtotal ({{ rincian.jumlah_tiket }} &times; Rp {{ "{:,}".format(rincian.harga_tiket).replace(",", ".") }})</span>
+                    <span>Rp {{ "{:,}".format(rincian.subtotal).replace(",", ".") }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="muted">Biaya Layanan ({{ rincian.jumlah_tiket }} &times; Rp {{ "{:,}".format(rincian.biaya_layanan_per_tiket).replace(",", ".") }})</span>
+                    <span>Rp {{ "{:,}".format(rincian.biaya_layanan).replace(",", ".") }}</span>
+                </div>
+                <div class="summary-total">
+                    <span>Total Pembayaran</span>
+                    <span>Rp {{ "{:,}".format(rincian.total_harga).replace(",", ".") }}</span>
+                </div>
+
+                <div class="form-group" style="margin-top: 14px;">
+                    <label for="metode_pembayaran">Metode Pembayaran Simulasi</label>
+                    <select id="metode_pembayaran" name="metode_pembayaran" required>
+                        {% for metode in metode_pembayaran_list %}
+                            <option value="{{ metode }}">{{ metode }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <p class="muted" style="font-size: 0.8rem; margin: 6px 0 0;">Pembayaran bersifat simulasi tanpa payment gateway asli.</p>
+            </div>
+
+            <div class="ticket-actions">
+                <a class="btn btn-ghost" href="{{ url_for('pilih_kursi', id_jadwal=jadwal.id_jadwal) }}">&larr; Ubah Kursi</a>
+                <button type="submit" class="btn btn-primary btn-lg">Kunci Kursi &amp; Lanjut Bayar</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Login Pelanggan - CineBook{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+    <div class="card auth-card">
+        <h2>Login Pelanggan</h2>
+        <p class="page-subtitle" style="margin-bottom: 20px;">Masuk untuk memesan tiket dan melihat riwayat transaksi Anda.</p>
+
+        <form action="{{ url_for('customer_login') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if next_url %}
+                <input type="hidden" name="next" value="{{ next_url }}">
+            {% endif %}
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="nama@email.com" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Masukkan password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg btn-block">Login</button>
+        </form>
+
+        <div class="auth-footer">
+            Belum punya akun? <a href="{{ url_for('customer_registrasi') }}">Registrasi sekarang</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

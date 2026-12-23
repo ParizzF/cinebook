@@ -1,0 +1,86 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Detail Transaksi {{ pemesanan.kode_booking }} - Admin CineBook{% endblock %}
+{% block breadcrumb %}Detail Transaksi{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Transaksi {{ pemesanan.kode_booking }}</h1>
+        <p class="page-subtitle">Informasi lengkap pemesanan, biaya layanan, dan status pembayaran.</p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        {% if pemesanan.status == 'BERHASIL' %}
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('detail_pemesanan', kode_booking=pemesanan.kode_booking) }}">Lihat E-Ticket</a>
+        {% endif %}
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_pemesanan') }}">&larr; Kembali</a>
+    </div>
+</div>
+
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
+        <div style="font-family:var(--adm-mono); font-size:1.5rem; font-weight:800; color:var(--adm-accent);">{{ pemesanan.kode_booking }}</div>
+        {% if pemesanan.status == 'BERHASIL' %}
+            <span class="badge badge-success">{{ pemesanan.status }}</span>
+        {% elif pemesanan.status == 'MENUNGGU_PEMBAYARAN' %}
+            <span class="badge badge-accent">{{ pemesanan.status }}</span>
+        {% else %}
+            <span class="badge badge-danger">{{ pemesanan.status }}</span>
+        {% endif %}
+    </div>
+
+    <div class="detail-kv" style="margin-bottom:18px;">
+        <div>
+            <div class="detail-kv-label">Pelanggan</div>
+            <div class="detail-kv-val">{{ pemesanan.nama_pelanggan }}</div>
+            <div class="muted" style="font-size:0.84rem;">{{ pemesanan.email_customer or '-' }} &bull; {{ pemesanan.nomor_hp_customer or '-' }}</div>
+        </div>
+        <div>
+            <div class="detail-kv-label">Film &amp; Jadwal</div>
+            <div class="detail-kv-val">{{ pemesanan.judul_film }}</div>
+            <div class="muted" style="font-size:0.84rem;">{{ pemesanan.nama_studio }} ({{ pemesanan.tipe_studio or 'Regular' }}) &bull; {{ pemesanan.tanggal }} {{ pemesanan.jam_tayang }}</div>
+        </div>
+        <div>
+            <div class="detail-kv-label">Kursi ({{ pemesanan.jumlah_tiket }} tiket)</div>
+            <div class="seat-chips" style="margin-top:6px;">
+                {% for k in pemesanan.kursi %}
+                    <span class="seat-chip">{{ k }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        <div>
+            <div class="detail-kv-label">Metode Pembayaran</div>
+            <div class="detail-kv-val">{{ pemesanan.metode_pembayaran or '-' }}</div>
+        </div>
+        <div>
+            <div class="detail-kv-label">Subtotal</div>
+            <div class="detail-kv-val">Rp {{ "{:,}".format(pemesanan.subtotal if pemesanan.subtotal is not none else pemesanan.total_harga).replace(",", ".") }}</div>
+        </div>
+        <div>
+            <div class="detail-kv-label">Biaya Layanan</div>
+            <div class="detail-kv-val">Rp {{ "{:,}".format(pemesanan.biaya_layanan if pemesanan.biaya_layanan is not none else 0).replace(",", ".") }}</div>
+        </div>
+        <div>
+            <div class="detail-kv-label">Total Pembayaran</div>
+            <div class="detail-kv-val" style="color:var(--adm-accent); font-size:1.15rem;">Rp {{ "{:,}".format(pemesanan.total_harga).replace(",", ".") }}</div>
+        </div>
+        <div>
+            <div class="detail-kv-label">Waktu Pemesanan / Bayar</div>
+            <div class="detail-kv-val" style="font-size:0.88rem;">{{ pemesanan.waktu_pemesanan }}</div>
+            {% if pemesanan.waktu_pembayaran %}
+                <div class="muted" style="font-size:0.8rem;">Dibayar: {{ pemesanan.waktu_pembayaran }}</div>
+            {% elif pemesanan.batas_waktu_pembayaran %}
+                <div class="muted" style="font-size:0.8rem;">Batas: {{ pemesanan.batas_waktu_pembayaran }}</div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if pemesanan.status in ('MENUNGGU_PEMBAYARAN', 'BERHASIL') %}
+        <div class="form-actions">
+            <form action="{{ url_for('admin_batal_pemesanan', id_pemesanan=pemesanan.id_pemesanan) }}" method="post" data-confirm="Batalkan transaksi {{ pemesanan.kode_booking }}? Kursi akan dilepas.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger">Batalkan Transaksi</button>
+            </form>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

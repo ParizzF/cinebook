@@ -1,0 +1,43 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Pelanggan - Admin CineBook{% endblock %}
+{% block breadcrumb %}Pelanggan{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Data Pelanggan</h1>
+        <p class="page-subtitle">Total {{ daftar_customer | length }} akun pelanggan terdaftar.</p>
+    </div>
+</div>
+
+{% if daftar_customer %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nama Lengkap</th>
+                    <th>Email</th>
+                    <th>Nomor HP</th>
+                    <th>Waktu Daftar</th>
+                    <th>Total Transaksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in daftar_customer %}
+                    <tr>
+                        <td><span class="badge">#{{ c.id_customer }}</span></td>
+                        <td><strong>{{ c.nama_lengkap }}</strong></td>
+                        <td>{{ c.email }}</td>
+                        <td>{{ c.nomor_hp }}</td>
+                        <td class="muted">{{ c.waktu_daftar }}</td>
+                        <td><span class="badge badge-info">{{ c.jumlah_transaksi }} transaksi</span></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">Belum ada pelanggan yang terdaftar.</div>
+{% endif %}
+{% endblock %}

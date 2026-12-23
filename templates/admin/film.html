@@ -2,158 +2,179 @@
 {% block title %}Kelola Film &amp; Jadwal - Admin CineBook{% endblock %}
 
 {% block content %}
-<h2>Pengelolaan Film &amp; Jadwal</h2>
+<div class="page-header">
+    <div>
+        <h2>Pengelolaan Film &amp; Jadwal</h2>
+        <p class="page-subtitle">Seluruh perubahan langsung disinkronkan antara SQLite dan struktur Multilist.</p>
+    </div>
+</div>
 
-<h3>Tambah Film Baru</h3>
-<form action="{{ url_for('admin_tambah_film') }}" method="post">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <table border="1" cellpadding="5" cellspacing="0">
-        <tr>
-            <th><label for="judul">Judul</label></th>
-            <td><input type="text" id="judul" name="judul" required></td>
-        </tr>
-        <tr>
-            <th><label for="genre">Genre</label></th>
-            <td><input type="text" id="genre" name="genre"></td>
-        </tr>
-        <tr>
-            <th><label for="durasi">Durasi (menit)</label></th>
-            <td><input type="number" id="durasi" name="durasi" min="1" required></td>
-        </tr>
-        <tr>
-            <th><label for="rating_usia">Rating Usia</label></th>
-            <td><input type="text" id="rating_usia" name="rating_usia"></td>
-        </tr>
-        <tr>
-            <th><label for="sinopsis">Sinopsis</label></th>
-            <td><textarea id="sinopsis" name="sinopsis" rows="3" cols="40"></textarea></td>
-        </tr>
-    </table>
-    <br>
-    <button type="submit">Tambah Film</button>
-</form>
+<div class="two-col" style="margin-bottom: 24px;">
+    <div class="card">
+        <h3 class="section-title">Tambah Film Baru</h3>
+        <form action="{{ url_for('admin_tambah_film') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label for="judul">Judul</label>
+                <input type="text" id="judul" name="judul" required>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="genre">Genre</label>
+                    <input type="text" id="genre" name="genre">
+                </div>
+                <div class="form-group">
+                    <label for="durasi">Durasi (menit)</label>
+                    <input type="number" id="durasi" name="durasi" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="rating_usia">Rating Usia</label>
+                    <input type="text" id="rating_usia" name="rating_usia" placeholder="SU / 13+ / 17+">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="sinopsis">Sinopsis</label>
+                <textarea id="sinopsis" name="sinopsis" rows="2"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Tambah Film</button>
+        </form>
+    </div>
 
-<hr>
+    <div class="card">
+        <h3 class="section-title">Tambah Jadwal Baru</h3>
+        {% if daftar_film %}
+            <form action="{{ url_for('admin_tambah_jadwal') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group">
+                    <label for="id_film">Film</label>
+                    <select id="id_film" name="id_film" required>
+                        {% for f in daftar_film %}
+                            <option value="{{ f.id_film }}">{{ f.judul }} ({{ f.durasi }} mnt)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="id_studio">Studio</label>
+                    <select id="id_studio" name="id_studio" required>
+                        {% for s in daftar_studio %}
+                            <option value="{{ s.id_studio }}">{{ s.nama_studio }} - {{ s.tipe_studio }} ({{ s.kapasitas }} kursi)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="tanggal">Tanggal</label>
+                        <input type="date" id="tanggal" name="tanggal" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="jam_tayang">Jam Tayang</label>
+                        <input type="time" id="jam_tayang" name="jam_tayang" required>
+                    </div>
+                </div>
+                <p class="muted" style="font-size: 0.82rem; margin: 0 0 12px;">
+                    Harga tiket ditentukan otomatis berdasarkan tipe studio dan kategori hari/hari libur.
+                </p>
+                <button type="submit" class="btn btn-primary">Tambah Jadwal</button>
+            </form>
+        {% else %}
+            <p class="muted">Tambahkan film terlebih dahulu sebelum menambahkan jadwal.</p>
+        {% endif %}
+    </div>
+</div>
 
-<h3>Tambah Jadwal Baru</h3>
-{% if daftar_film %}
-<form action="{{ url_for('admin_tambah_jadwal') }}" method="post">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <table border="1" cellpadding="5" cellspacing="0">
-        <tr>
-            <th><label for="id_film">Film</label></th>
-            <td>
-                <select id="id_film" name="id_film" required>
-                    {% for f in daftar_film %}
-                        <option value="{{ f.id_film }}">{{ f.judul }} ({{ f.durasi }} mnt)</option>
-                    {% endfor %}
-                </select>
-            </td>
-        </tr>
-        <tr>
-            <th><label for="id_studio">Studio</label></th>
-            <td>
-                <select id="id_studio" name="id_studio" required>
-                    {% for s in daftar_studio %}
-                        <option value="{{ s.id_studio }}">{{ s.nama_studio }} ({{ s.kapasitas }} kursi)</option>
-                    {% endfor %}
-                </select>
-            </td>
-        </tr>
-        <tr>
-            <th><label for="tanggal">Tanggal (YYYY-MM-DD)</label></th>
-            <td><input type="date" id="tanggal" name="tanggal" required></td>
-        </tr>
-        <tr>
-            <th><label for="jam_tayang">Jam Tayang (HH:MM)</label></th>
-            <td><input type="time" id="jam_tayang" name="jam_tayang" required></td>
-        </tr>
-        <tr>
-            <th><label for="harga">Harga Tiket (Rp)</label></th>
-            <td><input type="number" id="harga" name="harga" min="1" required></td>
-        </tr>
-    </table>
-    <br>
-    <button type="submit">Tambah Jadwal</button>
-</form>
-{% else %}
-    <p>Tambahkan film terlebih dahulu sebelum menambahkan jadwal.</p>
-{% endif %}
-
-<hr>
-
-<h3>Daftar Film &amp; Jadwal (Hasil Traversal Multilist)</h3>
+<h3 class="section-title">Daftar Film &amp; Jadwal (Traversal Multilist)</h3>
 
 {% if daftar_film %}
     {% for film in daftar_film %}
-        <fieldset>
-            <legend>Film #{{ film.id_film }}: {{ film.judul }}</legend>
+        <div class="card">
+            <div class="film-admin-header">
+                <h3>
+                    <span class="badge badge-accent" style="margin-right: 6px;">#{{ film.id_film }}</span>
+                    {{ film.judul }}
+                </h3>
+                <form action="{{ url_for('admin_hapus_film', id_film=film.id_film) }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger btn-sm">Hapus Film</button>
+                </form>
+            </div>
 
-            <form action="{{ url_for('admin_ubah_film', id_film=film.id_film) }}" method="post">
+            <form action="{{ url_for('admin_ubah_film', id_film=film.id_film) }}" method="post" style="margin-bottom: 16px;">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <label>Judul: <input type="text" name="judul" value="{{ film.judul }}" required></label>
-                <label>Genre: <input type="text" name="genre" value="{{ film.genre }}"></label>
-                <label>Durasi: <input type="number" name="durasi" value="{{ film.durasi }}" min="1" required></label>
-                <label>Rating: <input type="text" name="rating_usia" value="{{ film.rating_usia }}"></label><br>
-                <label>Sinopsis: <input type="text" name="sinopsis" value="{{ film.sinopsis }}" size="60"></label>
-                <button type="submit">Simpan Perubahan Film</button>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Judul</label>
+                        <input type="text" name="judul" value="{{ film.judul }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Genre</label>
+                        <input type="text" name="genre" value="{{ film.genre }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Durasi (mnt)</label>
+                        <input type="number" name="durasi" value="{{ film.durasi }}" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Rating Usia</label>
+                        <input type="text" name="rating_usia" value="{{ film.rating_usia }}">
+                    </div>
+                </div>
+                <div class="inline-form">
+                    <input type="text" name="sinopsis" value="{{ film.sinopsis }}" placeholder="Sinopsis">
+                    <button type="submit" class="btn btn-secondary btn-sm">Simpan Perubahan Film</button>
+                </div>
             </form>
 
-            <form action="{{ url_for('admin_hapus_film', id_film=film.id_film) }}" method="post">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit">Hapus Film #{{ film.id_film }}</button>
-            </form>
-
-            <h4>Jadwal Tayang untuk {{ film.judul }}</h4>
+            <h4 style="margin: 12px 0 10px; font-size: 0.95rem; color: var(--muted);">Jadwal Tayang ({{ film.jadwal | length }})</h4>
             {% if film.jadwal %}
-                <table border="1" cellpadding="5" cellspacing="0">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Ubah Jadwal</th>
-                            <th>Hapus</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for jadwal in film.jadwal %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
                             <tr>
-                                <td>{{ jadwal.id_jadwal }}</td>
-                                <td>
-                                    <form action="{{ url_for('admin_ubah_jadwal', id_jadwal=jadwal.id_jadwal) }}" method="post">
-                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                        <select name="id_film" required>
-                                            {% for f in daftar_film %}
-                                                <option value="{{ f.id_film }}" {% if f.id_film == film.id_film %}selected{% endif %}>{{ f.judul }}</option>
-                                            {% endfor %}
-                                        </select>
-                                        <select name="id_studio" required>
-                                            {% for s in daftar_studio %}
-                                                <option value="{{ s.id_studio }}" {% if s.id_studio == jadwal.id_studio %}selected{% endif %}>{{ s.nama_studio }}</option>
-                                            {% endfor %}
-                                        </select>
-                                        <input type="date" name="tanggal" value="{{ jadwal.tanggal }}" required>
-                                        <input type="time" name="jam_tayang" value="{{ jadwal.jam_tayang }}" required>
-                                        <input type="number" name="harga" value="{{ jadwal.harga }}" min="1" required>
-                                        <button type="submit">Ubah</button>
-                                    </form>
-                                </td>
-                                <td>
-                                    <form action="{{ url_for('admin_hapus_jadwal', id_jadwal=jadwal.id_jadwal) }}" method="post">
-                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                        <button type="submit">Hapus</button>
-                                    </form>
-                                </td>
+                                <th>ID</th>
+                                <th>Ubah Jadwal</th>
+                                <th>Aksi</th>
                             </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {% for jadwal in film.jadwal %}
+                                <tr>
+                                    <td><span class="badge">#{{ jadwal.id_jadwal }}</span></td>
+                                    <td>
+                                        <form class="inline-form" action="{{ url_for('admin_ubah_jadwal', id_jadwal=jadwal.id_jadwal) }}" method="post">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <select name="id_film" required>
+                                                {% for f in daftar_film %}
+                                                    <option value="{{ f.id_film }}" {% if f.id_film == film.id_film %}selected{% endif %}>{{ f.judul }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <select name="id_studio" required>
+                                                {% for s in daftar_studio %}
+                                                    <option value="{{ s.id_studio }}" {% if s.id_studio == jadwal.id_studio %}selected{% endif %}>{{ s.nama_studio }} ({{ s.tipe_studio }})</option>
+                                                {% endfor %}
+                                            </select>
+                                            <input type="date" name="tanggal" value="{{ jadwal.tanggal }}" required>
+                                            <input type="time" name="jam_tayang" value="{{ jadwal.jam_tayang }}" required>
+                                            <span class="badge badge-accent">Rp {{ "{:,}".format(jadwal.harga).replace(",", ".") }}</span>
+                                            <button type="submit" class="btn btn-secondary btn-sm">Ubah</button>
+                                        </form>
+                                    </td>
+                                    <td>
+                                        <form action="{{ url_for('admin_hapus_jadwal', id_jadwal=jadwal.id_jadwal) }}" method="post">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
             {% else %}
-                <p>Belum ada jadwal untuk film ini.</p>
+                <p class="muted" style="margin: 0; font-size: 0.88rem;">Belum ada jadwal untuk film ini.</p>
             {% endif %}
-        </fieldset>
-        <br>
+        </div>
     {% endfor %}
 {% else %}
-    <p>Belum ada data film.</p>
+    <div class="empty-state">Belum ada data film.</div>
 {% endif %}
 {% endblock %}

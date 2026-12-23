@@ -1,0 +1,91 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Data Film - Admin CineBook{% endblock %}
+{% block breadcrumb %}Data Film{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Data Film</h1>
+        <p class="page-subtitle">Sumber data dari traversal Multilist dengan pencarian, filter, sorting, dan pagination.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('admin_form_tambah_film') }}">+ Tambah Film</a>
+</div>
+
+<form class="filter-bar" action="{{ url_for('admin_film') }}" method="get">
+    <input type="text" name="q" value="{{ q }}" placeholder="Cari judul atau genre...">
+    <select name="genre">
+        <option value="">Semua Genre</option>
+        {% for g in daftar_genre %}
+            <option value="{{ g }}" {% if genre == g %}selected{% endif %}>{{ g }}</option>
+        {% endfor %}
+    </select>
+    <select name="sort">
+        <option value="terbaru" {% if sort == 'terbaru' %}selected{% endif %}>Terbaru</option>
+        <option value="judul_asc" {% if sort == 'judul_asc' %}selected{% endif %}>Judul (A-Z)</option>
+        <option value="judul_desc" {% if sort == 'judul_desc' %}selected{% endif %}>Judul (Z-A)</option>
+        <option value="durasi_desc" {% if sort == 'durasi_desc' %}selected{% endif %}>Durasi Terpanjang</option>
+        <option value="jadwal_desc" {% if sort == 'jadwal_desc' %}selected{% endif %}>Jadwal Terbanyak</option>
+    </select>
+    <select name="per_page">
+        <option value="10" {% if per_page == 10 %}selected{% endif %}>10 / halaman</option>
+        <option value="25" {% if per_page == 25 %}selected{% endif %}>25 / halaman</option>
+        <option value="50" {% if per_page == 50 %}selected{% endif %}>50 / halaman</option>
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Terapkan</button>
+    {% if q or genre or sort != 'terbaru' %}
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_film') }}">Reset</a>
+    {% endif %}
+</form>
+
+<div class="table-meta">
+    <span>Menampilkan <strong>{{ daftar_film | length }}</strong> dari <strong>{{ total }}</strong> film.</span>
+</div>
+
+{% if daftar_film %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Poster</th>
+                    <th>Judul Film</th>
+                    <th>Genre</th>
+                    <th>Durasi</th>
+                    <th>Rating</th>
+                    <th>Jumlah Jadwal</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for film in daftar_film %}
+                    <tr>
+                        <td>{{ (page - 1) * per_page + loop.index }}</td>
+                        <td><div class="poster-thumb">{{ film.judul[:2] | upper }}</div></td>
+                        <td><strong>{{ film.judul }}</strong></td>
+                        <td>{{ film.genre or '-' }}</td>
+                        <td>{{ film.durasi }} mnt</td>
+                        <td><span class="badge badge-accent">{{ film.rating_usia or 'SU' }}</span></td>
+                        <td><span class="badge badge-info">{{ film.jumlah_jadwal }} jadwal</span></td>
+                        <td>
+                            <div class="actions-cell">
+                                <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_detail_film', id_film=film.id_film) }}">Detail</a>
+                                <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_form_ubah_film', id_film=film.id_film) }}">Ubah</a>
+                                <form action="{{ url_for('admin_hapus_film', id_film=film.id_film) }}" method="post" data-confirm="Hapus film '{{ film.judul }}'? Film dengan riwayat pemesanan tidak dapat dihapus.">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "_pagination.html" %}
+{% else %}
+    <div class="empty-state">
+        <p>Tidak ada data film yang sesuai.</p>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('admin_form_tambah_film') }}">+ Tambah Film</a>
+    </div>
+{% endif %}
+{% endblock %}

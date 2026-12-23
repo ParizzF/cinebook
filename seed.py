@@ -5,8 +5,8 @@ from werkzeug.security import generate_password_hash
 from database import DEFAULT_DB_PATH, buat_koneksi, inisialisasi_database
 
 DATA_STUDIO = [
-    (1, "Studio 1", 48),
-    (2, "Studio 2", 48),
+    (1, "Studio 1", 48, "Regular"),
+    (2, "Studio 2", 48, "Premiere"),
 ]
 
 DATA_FILM = [
@@ -85,7 +85,7 @@ def jalankan_seed(db_path=None):
         # Studio
         for studio in DATA_STUDIO:
             conn.execute(
-                "INSERT OR IGNORE INTO studio (id_studio, nama_studio, kapasitas) VALUES (?, ?, ?)",
+                "INSERT OR IGNORE INTO studio (id_studio, nama_studio, kapasitas, tipe_studio) VALUES (?, ?, ?, ?)",
                 studio,
             )
 

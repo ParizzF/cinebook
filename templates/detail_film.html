@@ -2,71 +2,71 @@
 {% block title %}{{ film.judul }} - CineBook{% endblock %}
 
 {% block content %}
-<h2>{{ film.judul }}</h2>
+<div class="detail-layout">
+    <div class="movie-poster detail-poster tone-{{ film.id_film % 5 }}">
+        <div class="poster-top">
+            <span class="badge badge-accent">{{ film.rating_usia or 'SU' }}</span>
+            <span class="badge">{{ film.durasi }} menit</span>
+        </div>
+        <div class="poster-title" style="font-size: 1.65rem;">{{ film.judul }}</div>
+    </div>
 
-<table border="1" cellpadding="5" cellspacing="0">
-    <tr>
-        <th>Genre</th>
-        <td>{{ film.genre }}</td>
-    </tr>
-    <tr>
-        <th>Durasi</th>
-        <td>{{ film.durasi }} menit</td>
-    </tr>
-    <tr>
-        <th>Rating Usia</th>
-        <td>{{ film.rating_usia }}</td>
-    </tr>
-    <tr>
-        <th>Sinopsis</th>
-        <td>{{ film.sinopsis }}</td>
-    </tr>
-</table>
+    <div class="detail-info">
+        <h2>{{ film.judul }}</h2>
+        <div class="detail-tags">
+            <span class="badge badge-info">{{ film.genre or 'Umum' }}</span>
+            <span class="badge">{{ film.durasi }} menit</span>
+            <span class="badge badge-accent">Rating {{ film.rating_usia or 'SU' }}</span>
+        </div>
 
-<h3>Jadwal Tayang</h3>
+        <div class="card">
+            <h3 class="section-title">Sinopsis</h3>
+            <p class="muted" style="margin: 0;">{{ film.sinopsis or 'Sinopsis belum tersedia.' }}</p>
+        </div>
 
-{% if daftar_jadwal %}
-    <table border="1" cellpadding="5" cellspacing="0">
-        <thead>
-            <tr>
-                <th>ID Jadwal</th>
-                <th>Studio</th>
-                <th>Tanggal</th>
-                <th>Jam Tayang</th>
-                <th>Harga</th>
-                <th>Status</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for jadwal in daftar_jadwal %}
-                <tr>
-                    <td>{{ jadwal.id_jadwal }}</td>
-                    <td>{{ jadwal.nama_studio }}</td>
-                    <td>{{ jadwal.tanggal }}</td>
-                    <td>{{ jadwal.jam_tayang }}</td>
-                    <td>Rp {{ jadwal.harga }}</td>
-                    <td>
-                        {% if jadwal.sudah_lewat %}
-                            Sudah Lewat
-                        {% else %}
-                            Tersedia
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% if jadwal.sudah_lewat %}
-                            Tidak dapat dipesan
-                        {% else %}
-                            <a href="{{ url_for('pilih_kursi', id_jadwal=jadwal.id_jadwal) }}">Pilih Kursi</a>
-                        {% endif %}
-                    </td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>Belum ada jadwal tayang untuk film ini.</p>
-{% endif %}
+        <div style="margin-top: 24px;">
+            <h3 class="section-title">Pilih Tanggal Tayang</h3>
+            {% if daftar_tanggal %}
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
+                    <a class="btn btn-sm {% if not tanggal_dipilih %}btn-primary{% else %}btn-ghost{% endif %}" href="{{ url_for('detail_film', id_film=film.id_film) }}">Semua Tanggal</a>
+                    {% for tgl in daftar_tanggal %}
+                        <a class="btn btn-sm {% if tanggal_dipilih == tgl %}btn-primary{% else %}btn-ghost{% endif %}" href="{{ url_for('detail_film', id_film=film.id_film, tanggal=tgl) }}">{{ tgl }}</a>
+                    {% endfor %}
+                </div>
+            {% endif %}
 
-<p><a href="{{ url_for('index') }}">Kembali ke Daftar Film</a></p>
+            <h3 class="section-title">Pilih Studio &amp; Jam Tayang</h3>
+            {% if daftar_jadwal %}
+                <div class="schedule-grid">
+                    {% for jadwal in daftar_jadwal %}
+                        <div class="schedule-card">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span class="badge">{{ jadwal.nama_studio }}</span>
+                                {% if jadwal.sudah_lewat %}
+                                    <span class="badge badge-danger">Lewat</span>
+                                {% else %}
+                                    <span class="badge badge-success">Tersedia</span>
+                                {% endif %}
+                            </div>
+                            <div class="schedule-time">{{ jadwal.jam_tayang }}</div>
+                            <div class="muted" style="font-size: 0.88rem;">{{ jadwal.tanggal }}</div>
+                            <div class="schedule-price">Rp {{ "{:,}".format(jadwal.harga).replace(",", ".") }}</div>
+                            {% if jadwal.sudah_lewat %}
+                                <span class="btn btn-ghost btn-sm btn-block" style="cursor:not-allowed; opacity:0.6;">Tidak Tersedia</span>
+                            {% else %}
+                                <a class="btn btn-primary btn-sm btn-block" href="{{ url_for('pilih_kursi', id_jadwal=jadwal.id_jadwal) }}">Pilih Kursi</a>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">Belum ada jadwal tayang untuk film ini.</div>
+            {% endif %}
+        </div>
+
+        <p style="margin-top: 22px;">
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('index') }}">&larr; Kembali ke Daftar Film</a>
+        </p>
+    </div>
+</div>
 {% endblock %}

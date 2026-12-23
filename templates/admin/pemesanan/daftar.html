@@ -1,0 +1,95 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Pemesanan - Admin CineBook{% endblock %}
+{% block breadcrumb %}Pemesanan{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Data Pemesanan</h1>
+        <p class="page-subtitle">Monitoring seluruh transaksi tiket dengan pagination database.</p>
+    </div>
+</div>
+
+<form class="filter-bar" action="{{ url_for('admin_pemesanan') }}" method="get">
+    <input type="text" name="q" value="{{ q }}" placeholder="Cari kode booking, nama, atau film...">
+    <select name="status">
+        <option value="">Semua Status</option>
+        {% for st in status_list %}
+            <option value="{{ st }}" {% if status == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+    </select>
+    <input type="date" name="tanggal" value="{{ tanggal }}">
+    <select name="per_page">
+        <option value="10" {% if per_page == 10 %}selected{% endif %}>10 / halaman</option>
+        <option value="25" {% if per_page == 25 %}selected{% endif %}>25 / halaman</option>
+        <option value="50" {% if per_page == 50 %}selected{% endif %}>50 / halaman</option>
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Terapkan</button>
+    {% if q or status or tanggal %}
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_pemesanan') }}">Reset</a>
+    {% endif %}
+</form>
+
+<div class="table-meta">
+    <span>Menampilkan <strong>{{ daftar_pemesanan | length }}</strong> dari <strong>{{ total }}</strong> transaksi.</span>
+</div>
+
+{% if daftar_pemesanan %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Kode Booking</th>
+                    <th>Nama Pelanggan</th>
+                    <th>Film</th>
+                    <th>Jadwal</th>
+                    <th>Tiket</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Waktu Transaksi</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in daftar_pemesanan %}
+                    <tr>
+                        <td><strong style="font-family:var(--adm-mono); color:var(--adm-accent);">{{ p.kode_booking }}</strong></td>
+                        <td>{{ p.nama_pelanggan }}</td>
+                        <td>{{ p.judul_film }}</td>
+                        <td>
+                            {{ p.nama_studio }}<br>
+                            <span class="muted">{{ p.tanggal }} {{ p.jam_tayang }}</span>
+                        </td>
+                        <td>{{ p.jumlah_tiket }}</td>
+                        <td>Rp {{ "{:,}".format(p.total_harga).replace(",", ".") }}</td>
+                        <td>
+                            {% if p.status == 'BERHASIL' %}
+                                <span class="badge badge-success">{{ p.status }}</span>
+                            {% elif p.status == 'MENUNGGU_PEMBAYARAN' %}
+                                <span class="badge badge-accent">{{ p.status }}</span>
+                            {% else %}
+                                <span class="badge badge-danger">{{ p.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="muted">{{ p.waktu_pemesanan }}</td>
+                        <td>
+                            <div class="actions-cell">
+                                <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_detail_pemesanan', id_pemesanan=p.id_pemesanan) }}">Detail</a>
+                                {% if p.status in ('MENUNGGU_PEMBAYARAN', 'BERHASIL') %}
+                                    <form action="{{ url_for('admin_batal_pemesanan', id_pemesanan=p.id_pemesanan) }}" method="post" data-confirm="Batalkan transaksi {{ p.kode_booking }}? Kursi akan dilepas.">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-danger btn-sm">Batalkan</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "_pagination.html" %}
+{% else %}
+    <div class="empty-state">Tidak ada transaksi pemesanan yang sesuai.</div>
+{% endif %}
+{% endblock %}

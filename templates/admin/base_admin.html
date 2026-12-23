@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin CineBook{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <div class="admin-shell">
+        <aside class="sidebar" id="admin-sidebar">
+            <a class="sidebar-brand" href="{{ url_for('admin_dashboard') }}">
+                <span class="brand-mark">C</span>
+                <span>CineBook <span style="color:var(--adm-accent); font-size:0.75rem;">ADMIN</span></span>
+            </a>
+
+            <nav class="sidebar-nav">
+                <div class="sidebar-label">Ringkasan</div>
+                <a class="sidebar-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+
+                <div class="sidebar-label">Katalog &amp; Jadwal</div>
+                <a class="sidebar-link {% if request.endpoint in ('admin_film', 'admin_form_tambah_film', 'admin_form_ubah_film', 'admin_detail_film') %}active{% endif %}" href="{{ url_for('admin_film') }}">Data Film</a>
+                <a class="sidebar-link {% if request.endpoint in ('admin_jadwal', 'admin_form_tambah_jadwal', 'admin_form_ubah_jadwal') %}active{% endif %}" href="{{ url_for('admin_jadwal') }}">Jadwal Tayang</a>
+                <a class="sidebar-link {% if request.endpoint == 'admin_studio' %}active{% endif %}" href="{{ url_for('admin_studio') }}">Studio</a>
+                <a class="sidebar-link {% if request.endpoint == 'admin_tarif' %}active{% endif %}" href="{{ url_for('admin_tarif') }}">Tarif Tiket</a>
+                <a class="sidebar-link {% if request.endpoint == 'admin_hari_libur' %}active{% endif %}" href="{{ url_for('admin_hari_libur') }}">Hari Libur</a>
+
+                <div class="sidebar-label">Operasional</div>
+                <a class="sidebar-link {% if request.endpoint in ('admin_pemesanan', 'admin_detail_pemesanan') %}active{% endif %}" href="{{ url_for('admin_pemesanan') }}">Pemesanan</a>
+                <a class="sidebar-link {% if request.endpoint == 'admin_pelanggan' %}active{% endif %}" href="{{ url_for('admin_pelanggan') }}">Pelanggan</a>
+
+                <div class="sidebar-label">Struktur Data</div>
+                <a class="sidebar-link {% if request.endpoint == 'admin_multilist' %}active{% endif %}" href="{{ url_for('admin_multilist') }}">Visualisasi Multilist</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a class="sidebar-link" href="{{ url_for('index') }}" style="margin-bottom:6px;">Lihat Situs Pelanggan</a>
+                <form action="{{ url_for('admin_logout') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger btn-sm btn-block">Logout</button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="admin-main">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="menu-toggle" id="sidebar-toggle" aria-label="Toggle Menu">&#9776;</button>
+                    <div class="breadcrumb">
+                        <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+                        <span>/</span>
+                        <strong>{% block breadcrumb %}Dashboard{% endblock %}</strong>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <span class="admin-user-pill">{{ admin_login or 'Admin' }}</span>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <div class="flash-list">
+                            {% for message in messages %}
+                                <div class="flash-item">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>

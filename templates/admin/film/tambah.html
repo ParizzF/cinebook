@@ -1,0 +1,45 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Tambah Film - Admin CineBook{% endblock %}
+{% block breadcrumb %}Tambah Film{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Tambah Film Baru</h1>
+        <p class="page-subtitle">Tambahkan film baru ke SQLite dan Multilist parent.</p>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_film') }}">&larr; Kembali ke Daftar</a>
+</div>
+
+<div class="card" style="max-width:720px;">
+    <form action="{{ url_for('admin_tambah_film') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label for="judul">Judul Film</label>
+            <input type="text" id="judul" name="judul" required placeholder="Masukkan judul film">
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="genre">Genre</label>
+                <input type="text" id="genre" name="genre" placeholder="Drama / Aksi / Thriller">
+            </div>
+            <div class="form-group">
+                <label for="durasi">Durasi (menit)</label>
+                <input type="number" id="durasi" name="durasi" min="1" required placeholder="120">
+            </div>
+            <div class="form-group">
+                <label for="rating_usia">Rating Usia</label>
+                <input type="text" id="rating_usia" name="rating_usia" placeholder="SU / 13+ / 17+">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="sinopsis">Sinopsis</label>
+            <textarea id="sinopsis" name="sinopsis" rows="4" placeholder="Ringkasan cerita film"></textarea>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Simpan Film</button>
+            <a class="btn btn-ghost" href="{{ url_for('admin_film') }}">Batal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

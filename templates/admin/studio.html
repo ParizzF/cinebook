@@ -1,0 +1,47 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Studio - Admin CineBook{% endblock %}
+{% block breadcrumb %}Studio{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Pengelolaan Studio</h1>
+        <p class="page-subtitle">Daftar studio dan tipe studio yang digunakan untuk penentuan tarif otomatis.</p>
+    </div>
+</div>
+
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nama Studio</th>
+                <th>Kapasitas</th>
+                <th>Tipe Studio</th>
+                <th>Ubah Tipe</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for studio in daftar_studio %}
+                <tr>
+                    <td><span class="badge">#{{ studio.id_studio }}</span></td>
+                    <td><strong>{{ studio.nama_studio }}</strong></td>
+                    <td>{{ studio.kapasitas }} kursi</td>
+                    <td><span class="badge badge-accent">{{ studio.tipe_studio }}</span></td>
+                    <td>
+                        <form class="inline-form" action="{{ url_for('admin_ubah_tipe_studio', id_studio=studio.id_studio) }}" method="post">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <select name="tipe_studio" required>
+                                {% for tipe in tipe_studio_valid %}
+                                    <option value="{{ tipe }}" {% if studio.tipe_studio == tipe %}selected{% endif %}>{{ tipe }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

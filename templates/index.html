@@ -1,46 +1,104 @@
 {% extends "base.html" %}
-{% block title %}Daftar Film - CineBook{% endblock %}
+{% block title %}CineBook - Sedang Tayang{% endblock %}
 
 {% block content %}
-<h2>Daftar Film</h2>
-
-<form action="{{ url_for('index') }}" method="get">
-    <label for="q">Cari Film (Judul/Genre):</label>
-    <input type="text" id="q" name="q" value="{{ kata_kunci }}">
-    <button type="submit">Cari</button>
-    {% if kata_kunci %}
-        <a href="{{ url_for('index') }}">Tampilkan Semua</a>
-    {% endif %}
-</form>
-
-<br>
-
-{% if daftar_film %}
-    <table border="1" cellpadding="5" cellspacing="0">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Judul</th>
-                <th>Genre</th>
-                <th>Durasi (menit)</th>
-                <th>Rating Usia</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for film in daftar_film %}
-                <tr>
-                    <td>{{ film.id_film }}</td>
-                    <td>{{ film.judul }}</td>
-                    <td>{{ film.genre }}</td>
-                    <td>{{ film.durasi }}</td>
-                    <td>{{ film.rating_usia }}</td>
-                    <td><a href="{{ url_for('detail_film', id_film=film.id_film) }}">Lihat Detail &amp; Jadwal</a></td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>Belum ada film yang ditemukan.</p>
+{% if film_unggulan and not kata_kunci and not genre_filter %}
+<section class="hero-banner">
+    <div>
+        <span class="hero-kicker">Film Unggulan &bull; Sedang Tayang</span>
+        <h1>{{ film_unggulan.judul }}</h1>
+        <div class="hero-meta">
+            <span class="badge badge-accent">{{ film_unggulan.rating_usia or 'SU' }}</span>
+            <span class="badge badge-info">{{ film_unggulan.genre or 'Umum' }}</span>
+            <span class="badge">{{ film_unggulan.durasi }} menit</span>
+            {% if film_unggulan.harga_mulai %}
+                <span class="badge badge-success">Mulai Rp {{ "{:,}".format(film_unggulan.harga_mulai).replace(",", ".") }}</span>
+            {% endif %}
+        </div>
+        <p>{{ film_unggulan.sinopsis or 'Nikmati pengalaman menonton terbaik di CineBook.' }}</p>
+        <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="{{ url_for('detail_film', id_film=film_unggulan.id_film) }}">Lihat Jadwal &amp; Pesan</a>
+            <a class="btn btn-ghost btn-lg" href="#katalog-film">Jelajahi Semua Film</a>
+        </div>
+    </div>
+    <div class="movie-poster hero-poster tone-{{ film_unggulan.id_film % 5 }}">
+        <div class="poster-top">
+            <span class="badge badge-accent">{{ film_unggulan.rating_usia or 'SU' }}</span>
+        </div>
+        <div class="poster-bottom">
+            <div class="poster-watermark">CineBook Original</div>
+            <div class="poster-title">{{ film_unggulan.judul }}</div>
+        </div>
+    </div>
+</section>
 {% endif %}
+
+<section id="katalog-film">
+    <div class="page-header">
+        <div>
+            <h2>Sedang Tayang{% if genre_filter %} &mdash; {{ genre_filter }}{% endif %}</h2>
+            <p class="page-subtitle">{{ daftar_film | length }} film ditemukan{% if kata_kunci %} untuk "{{ kata_kunci }}"{% endif %}.</p>
+        </div>
+    </div>
+
+    <div class="catalog-toolbar">
+        <div class="genre-pills">
+            <a class="btn btn-sm {% if not genre_filter %}btn-primary{% else %}btn-ghost{% endif %}"
+               href="{{ url_for('index', q=kata_kunci or None) }}">Semua Genre</a>
+            {% for g in daftar_genre %}
+                <a class="btn btn-sm {% if genre_filter == g %}btn-primary{% else %}btn-ghost{% endif %}"
+                   href="{{ url_for('index', genre=g, q=kata_kunci or None) }}">{{ g }}</a>
+            {% endfor %}
+        </div>
+        <form class="search-bar" action="{{ url_for('index') }}" method="get">
+            {% if genre_filter %}
+                <input type="hidden" name="genre" value="{{ genre_filter }}">
+            {% endif %}
+            <input type="text" id="q" name="q" value="{{ kata_kunci }}" placeholder="Cari judul atau genre...">
+            <button type="submit" class="btn btn-primary btn-sm">Cari</button>
+            {% if kata_kunci or genre_filter %}
+                <a class="btn btn-ghost btn-sm" href="{{ url_for('index') }}">Reset</a>
+            {% endif %}
+        </form>
+    </div>
+
+    {% if daftar_film %}
+        <div class="movie-grid">
+            {% for film in daftar_film %}
+                <article class="movie-card">
+                    <div class="movie-poster tone-{{ film.id_film % 5 }}">
+                        <div class="poster-top">
+                            <span class="badge badge-accent">{{ film.rating_usia or 'SU' }}</span>
+                            <span class="badge">{{ film.durasi }} mnt</span>
+                        </div>
+                        <div class="poster-bottom">
+                            <div class="poster-watermark">{{ film.genre or 'Cinema' }}</div>
+                            <div class="poster-title">{{ film.judul }}</div>
+                        </div>
+                    </div>
+                    <div class="movie-body">
+                        <h3 class="movie-title-text">{{ film.judul }}</h3>
+                        <div class="movie-meta">
+                            <span>{{ film.genre or 'Umum' }}</span>
+                            <span>{{ film.jadwal | length }} jadwal</span>
+                        </div>
+                        <div class="movie-price">
+                            {% if film.harga_mulai %}
+                                Mulai Rp {{ "{:,}".format(film.harga_mulai).replace(",", ".") }}
+                            {% else %}
+                                <span class="muted">Jadwal belum tersedia</span>
+                            {% endif %}
+                        </div>
+                        <a class="btn btn-primary btn-sm btn-block" href="{{ url_for('detail_film', id_film=film.id_film) }}">Lihat Jadwal &amp; Pesan</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>Tidak ada film yang cocok dengan pencarian atau filter genre Anda.</p>
+            <a class="btn btn-secondary" href="{{ url_for('index') }}">Tampilkan Semua Film</a>
+        </div>
+    {% endif %}
+</section>
 {% endblock %}

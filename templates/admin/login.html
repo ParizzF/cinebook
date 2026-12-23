@@ -2,18 +2,24 @@
 {% block title %}Login Admin - CineBook{% endblock %}
 
 {% block content %}
-<h2>Login Administrator</h2>
+<div class="auth-wrap">
+    <div class="card auth-card">
+        <span class="badge badge-accent" style="margin-bottom: 10px;">Portal Administrator</span>
+        <h2>Login Admin</h2>
+        <p class="page-subtitle" style="margin-bottom: 20px;">Masuk untuk mengelola film, jadwal, pelanggan, dan transaksi.</p>
 
-<form action="{{ url_for('admin_login') }}" method="post">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <p>
-        <label for="username">Username:</label><br>
-        <input type="text" id="username" name="username" required>
-    </p>
-    <p>
-        <label for="password">Password:</label><br>
-        <input type="password" id="password" name="password" required>
-    </p>
-    <button type="submit">Login</button>
-</form>
+        <form action="{{ url_for('admin_login') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Username admin" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Password admin" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg btn-block">Login Admin</button>
+        </form>
+    </div>
+</div>
 {% endblock %}

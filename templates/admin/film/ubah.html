@@ -1,0 +1,45 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Ubah Film - Admin CineBook{% endblock %}
+{% block breadcrumb %}Ubah Film{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Ubah Film #{{ film.id_film }}</h1>
+        <p class="page-subtitle">Perbarui informasi film pada SQLite dan node Multilist.</p>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_film') }}">&larr; Kembali ke Daftar</a>
+</div>
+
+<div class="card" style="max-width:720px;">
+    <form action="{{ url_for('admin_ubah_film', id_film=film.id_film) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label for="judul">Judul Film</label>
+            <input type="text" id="judul" name="judul" value="{{ film.judul }}" required>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="genre">Genre</label>
+                <input type="text" id="genre" name="genre" value="{{ film.genre }}">
+            </div>
+            <div class="form-group">
+                <label for="durasi">Durasi (menit)</label>
+                <input type="number" id="durasi" name="durasi" value="{{ film.durasi }}" min="1" required>
+            </div>
+            <div class="form-group">
+                <label for="rating_usia">Rating Usia</label>
+                <input type="text" id="rating_usia" name="rating_usia" value="{{ film.rating_usia }}">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="sinopsis">Sinopsis</label>
+            <textarea id="sinopsis" name="sinopsis" rows="4">{{ film.sinopsis }}</textarea>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+            <a class="btn btn-ghost" href="{{ url_for('admin_film') }}">Batal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

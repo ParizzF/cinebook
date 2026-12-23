@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Pemesanan - CineBook{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Riwayat Pemesanan Saya</h2>
+        <p class="page-subtitle">Pantau seluruh transaksi tiket dan buka e-ticket Anda.</p>
+    </div>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('index') }}">Pesan Tiket Baru</a>
+</div>
+
+<div class="catalog-toolbar">
+    <form class="inline-form" action="{{ url_for('riwayat_pemesanan') }}" method="get" style="width:100%;">
+        <input type="text" name="q" value="{{ kata_kunci }}" placeholder="Cari kode booking atau judul film...">
+        <select name="status">
+            <option value="">Semua Status</option>
+            {% for st in status_list %}
+                <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        {% if kata_kunci or status_filter %}
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('riwayat_pemesanan') }}">Reset</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if daftar_pemesanan %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Kode Booking</th>
+                    <th>Film</th>
+                    <th>Studio &amp; Jadwal</th>
+                    <th>Kursi</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in daftar_pemesanan %}
+                    <tr>
+                        <td><strong style="font-family:var(--mono); color:var(--accent);">{{ p.kode_booking }}</strong></td>
+                        <td>{{ p.judul_film }}</td>
+                        <td>
+                            {{ p.nama_studio }}<br>
+                            <span class="muted">{{ p.tanggal }} {{ p.jam_tayang }}</span>
+                        </td>
+                        <td>
+                            <div class="seat-chips">
+                                {% for k in p.kursi %}
+                                    <span class="seat-chip">{{ k }}</span>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td>Rp {{ "{:,}".format(p.total_harga).replace(",", ".") }}</td>
+                        <td>
+                            {% if p.status == 'BERHASIL' %}
+                                <span class="badge badge-success">{{ p.status }}</span>
+                            {% elif p.status == 'MENUNGGU_PEMBAYARAN' %}
+                                <span class="badge badge-accent">{{ p.status }}</span>
+                            {% else %}
+                                <span class="badge badge-danger">{{ p.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a class="btn btn-secondary btn-sm" href="{{ url_for('detail_pemesanan', kode_booking=p.kode_booking) }}">
+                                {% if p.status == 'BERHASIL' %}E-Ticket{% elif p.status == 'MENUNGGU_PEMBAYARAN' %}Bayar{% else %}Detail{% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Belum ada riwayat pemesanan yang sesuai.</p>
+        <a class="btn btn-primary" href="{{ url_for('index') }}">Jelajahi Film Sekarang</a>
+    </div>
+{% endif %}
+{% endblock %}

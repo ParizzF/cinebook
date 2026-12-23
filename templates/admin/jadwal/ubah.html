@@ -1,0 +1,50 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Ubah Jadwal - Admin CineBook{% endblock %}
+{% block breadcrumb %}Ubah Jadwal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Ubah Jadwal #{{ jadwal.id_jadwal }}</h1>
+        <p class="page-subtitle">Harga tiket diperbarui otomatis sesuai tipe studio dan tanggal tayang baru.</p>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_jadwal') }}">&larr; Kembali ke Daftar</a>
+</div>
+
+<div class="card" style="max-width:680px;">
+    <form action="{{ url_for('admin_ubah_jadwal', id_jadwal=jadwal.id_jadwal) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label for="id_film">Film</label>
+            <select id="id_film" name="id_film" required>
+                {% for f in daftar_film %}
+                    <option value="{{ f.id_film }}" {% if f.id_film == film_lama.id_film %}selected{% endif %}>{{ f.judul }} ({{ f.durasi }} mnt)</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="id_studio">Studio</label>
+            <select id="id_studio" name="id_studio" required>
+                {% for s in daftar_studio %}
+                    <option value="{{ s.id_studio }}" {% if s.id_studio == jadwal.id_studio %}selected{% endif %}>{{ s.nama_studio }} &mdash; {{ s.tipe_studio }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="tanggal">Tanggal Tayang</label>
+                <input type="date" id="tanggal" name="tanggal" value="{{ jadwal.tanggal }}" required>
+            </div>
+            <div class="form-group">
+                <label for="jam_tayang">Jam Tayang</label>
+                <input type="time" id="jam_tayang" name="jam_tayang" value="{{ jadwal.jam_tayang }}" required>
+            </div>
+        </div>
+        <p class="muted" style="font-size:0.84rem;">Harga saat ini: <strong>Rp {{ "{:,}".format(jadwal.harga).replace(",", ".") }}</strong> (dihitung ulang otomatis saat disimpan).</p>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+            <a class="btn btn-ghost" href="{{ url_for('admin_jadwal') }}">Batal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

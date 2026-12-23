@@ -1,0 +1,91 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Jadwal Tayang - Admin CineBook{% endblock %}
+{% block breadcrumb %}Jadwal Tayang{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Jadwal Tayang</h1>
+        <p class="page-subtitle">Daftar seluruh jadwal dari traversal child node Multilist.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('admin_form_tambah_jadwal') }}">+ Tambah Jadwal</a>
+</div>
+
+<form class="filter-bar" action="{{ url_for('admin_jadwal') }}" method="get">
+    <input type="text" name="q" value="{{ q }}" placeholder="Cari judul film...">
+    <select name="id_film">
+        <option value="">Semua Film</option>
+        {% for f in daftar_film %}
+            <option value="{{ f.id_film }}" {% if id_film_filter == f.id_film %}selected{% endif %}>{{ f.judul }}</option>
+        {% endfor %}
+    </select>
+    <select name="id_studio">
+        <option value="">Semua Studio</option>
+        {% for s in daftar_studio %}
+            <option value="{{ s.id_studio }}" {% if id_studio_filter == s.id_studio %}selected{% endif %}>{{ s.nama_studio }} ({{ s.tipe_studio }})</option>
+        {% endfor %}
+    </select>
+    <input type="date" name="tanggal" value="{{ tanggal_filter }}">
+    <select name="per_page">
+        <option value="10" {% if per_page == 10 %}selected{% endif %}>10 / halaman</option>
+        <option value="25" {% if per_page == 25 %}selected{% endif %}>25 / halaman</option>
+        <option value="50" {% if per_page == 50 %}selected{% endif %}>50 / halaman</option>
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Terapkan</button>
+    {% if q or id_film_filter or id_studio_filter or tanggal_filter %}
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_jadwal') }}">Reset</a>
+    {% endif %}
+</form>
+
+<div class="table-meta">
+    <span>Menampilkan <strong>{{ daftar_jadwal | length }}</strong> dari <strong>{{ total }}</strong> jadwal.</span>
+</div>
+
+{% if daftar_jadwal %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Judul Film</th>
+                    <th>Studio</th>
+                    <th>Tanggal</th>
+                    <th>Jam</th>
+                    <th>Harga Tiket</th>
+                    <th>Kursi Tersedia</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for j in daftar_jadwal %}
+                    <tr>
+                        <td><span class="badge">#{{ j.id_jadwal }}</span></td>
+                        <td><strong>{{ j.judul_film }}</strong></td>
+                        <td>{{ j.nama_studio }}</td>
+                        <td>{{ j.tanggal }}</td>
+                        <td>{{ j.jam_tayang }}</td>
+                        <td style="color:var(--adm-accent); font-weight:700;">Rp {{ "{:,}".format(j.harga).replace(",", ".") }}</td>
+                        <td>
+                            <span class="badge {% if j.kursi_tersedia == 0 %}badge-danger{% else %}badge-success{% endif %}">
+                                {{ j.kursi_tersedia }} / 48
+                            </span>
+                        </td>
+                        <td>
+                            <div class="actions-cell">
+                                <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_form_ubah_jadwal', id_jadwal=j.id_jadwal) }}">Ubah</a>
+                                <form action="{{ url_for('admin_hapus_jadwal', id_jadwal=j.id_jadwal) }}" method="post" data-confirm="Hapus jadwal #{{ j.id_jadwal }}?">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "_pagination.html" %}
+{% else %}
+    <div class="empty-state">Tidak ada jadwal yang sesuai.</div>
+{% endif %}
+{% endblock %}

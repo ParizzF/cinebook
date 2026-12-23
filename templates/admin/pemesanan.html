@@ -2,53 +2,72 @@
 {% block title %}Data Pemesanan - Admin CineBook{% endblock %}
 
 {% block content %}
-<h2>Daftar Pemesanan</h2>
+<div class="page-header">
+    <div>
+        <h2>Daftar Pemesanan</h2>
+        <p class="page-subtitle">Seluruh transaksi tiket pelanggan beserta status terkininya.</p>
+    </div>
+</div>
 
 {% if daftar_pemesanan %}
-    <table border="1" cellpadding="5" cellspacing="0">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Kode Booking</th>
-                <th>Pelanggan</th>
-                <th>Film</th>
-                <th>Studio</th>
-                <th>Jadwal</th>
-                <th>Kursi</th>
-                <th>Total Harga</th>
-                <th>Status</th>
-                <th>Waktu Pemesanan</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for p in daftar_pemesanan %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
                 <tr>
-                    <td>{{ p.id_pemesanan }}</td>
-                    <td><a href="{{ url_for('detail_pemesanan', kode_booking=p.kode_booking) }}">{{ p.kode_booking }}</a></td>
-                    <td>{{ p.nama_pelanggan }}</td>
-                    <td>{{ p.judul_film }}</td>
-                    <td>{{ p.nama_studio }}</td>
-                    <td>{{ p.tanggal }} {{ p.jam_tayang }}</td>
-                    <td>{{ p.kursi | join(', ') }}</td>
-                    <td>Rp {{ p.total_harga }}</td>
-                    <td>{{ p.status }}</td>
-                    <td>{{ p.waktu_pemesanan }}</td>
-                    <td>
-                        {% if p.status == 'BERHASIL' %}
-                            <form action="{{ url_for('admin_batal_pemesanan', id_pemesanan=p.id_pemesanan) }}" method="post">
-                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <button type="submit">Batalkan</button>
-                            </form>
-                        {% else %}
-                            Sudah dibatalkan
-                        {% endif %}
-                    </td>
+                    <th>Kode</th>
+                    <th>Pelanggan</th>
+                    <th>Kontak</th>
+                    <th>Film &amp; Jadwal</th>
+                    <th>Kursi</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
                 </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                {% for p in daftar_pemesanan %}
+                    <tr>
+                        <td><a style="font-family:var(--mono); font-weight:700;" href="{{ url_for('detail_pemesanan', kode_booking=p.kode_booking) }}">{{ p.kode_booking }}</a></td>
+                        <td><strong>{{ p.nama_pelanggan }}</strong></td>
+                        <td>
+                            {% if p.email_customer %}{{ p.email_customer }}<br>{% endif %}
+                            {% if p.nomor_hp_customer %}<span class="muted">{{ p.nomor_hp_customer }}</span>{% endif %}
+                        </td>
+                        <td>
+                            {{ p.judul_film }}<br>
+                            <span class="muted">{{ p.nama_studio }} &bull; {{ p.tanggal }} {{ p.jam_tayang }}</span>
+                        </td>
+                        <td>
+                            <div class="seat-chips">
+                                {% for k in p.kursi %}
+                                    <span class="seat-chip">{{ k }}</span>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td>Rp {{ "{:,}".format(p.total_harga).replace(",", ".") }}</td>
+                        <td>
+                            {% if p.status == 'BERHASIL' %}
+                                <span class="badge badge-success">{{ p.status }}</span>
+                            {% else %}
+                                <span class="badge badge-danger">{{ p.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if p.status == 'BERHASIL' %}
+                                <form action="{{ url_for('admin_batal_pemesanan', id_pemesanan=p.id_pemesanan) }}" method="post">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Batalkan</button>
+                                </form>
+                            {% else %}
+                                <span class="muted" style="font-size:0.82rem;">Dibatalkan</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 {% else %}
-    <p>Belum ada data pemesanan.</p>
+    <div class="empty-state">Belum ada data pemesanan.</div>
 {% endif %}
 {% endblock %}

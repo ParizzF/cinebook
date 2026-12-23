@@ -1,0 +1,52 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Hari Libur - Admin CineBook{% endblock %}
+{% block breadcrumb %}Hari Libur{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Pengelolaan Hari Libur</h1>
+        <p class="page-subtitle">Jadwal pada tanggal hari libur otomatis menggunakan tarif akhir pekan &amp; libur.</p>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom:18px;">
+    <h3 class="section-title">Tambah Hari Libur</h3>
+    <form class="inline-form" action="{{ url_for('admin_tambah_hari_libur') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="date" name="tanggal" required>
+        <input type="text" name="keterangan" placeholder="Contoh: Libur Nasional" required style="min-width:240px;">
+        <button type="submit" class="btn btn-primary btn-sm">Tambah</button>
+    </form>
+</div>
+
+{% if daftar_libur %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Keterangan</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for libur in daftar_libur %}
+                    <tr>
+                        <td><span class="badge badge-info">{{ libur.tanggal }}</span></td>
+                        <td>{{ libur.keterangan }}</td>
+                        <td>
+                            <form action="{{ url_for('admin_hapus_hari_libur', id_libur=libur.id_libur) }}" method="post" data-confirm="Hapus hari libur {{ libur.tanggal }}?">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">Belum ada tanggal hari libur yang ditambahkan.</div>
+{% endif %}
+{% endblock %}

@@ -1,61 +1,70 @@
-{% extends "base.html" %}
-{% block title %}Struktur Multilist - Admin CineBook{% endblock %}
+{% extends "admin/base_admin.html" %}
+{% block title %}Visualisasi Multilist - Admin CineBook{% endblock %}
+{% block breadcrumb %}Visualisasi Multilist{% endblock %}
 
 {% block content %}
-<h2>Struktur Data Multilist (Parent-Child)</h2>
+<div class="page-header">
+    <div>
+        <h1>Visualisasi Struktur Multilist (Parent&ndash;Child)</h1>
+        <p class="page-subtitle">Representasi pointer aktual hasil traversal linked list Film &rarr; Jadwal.</p>
+    </div>
+</div>
 
-<table border="1" cellpadding="5" cellspacing="0">
-    <tr>
-        <th>Jumlah Parent (Film)</th>
-        <td>{{ jumlah_film }}</td>
-    </tr>
-    <tr>
-        <th>Jumlah Child (Jadwal)</th>
-        <td>{{ jumlah_jadwal }}</td>
-    </tr>
-</table>
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Jumlah Parent (Film)</div>
+        <div class="stat-value">{{ jumlah_film }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Jumlah Child (Jadwal)</div>
+        <div class="stat-value accent">{{ jumlah_jadwal }}</div>
+    </div>
+</div>
 
-<h3>Diagram Pointer Aktual</h3>
-<pre>{{ diagram }}</pre>
-
-<h3>Detail Node Parent &amp; Child</h3>
-{% if daftar_film %}
-    <table border="1" cellpadding="5" cellspacing="0">
-        <thead>
-            <tr>
-                <th>ID Film</th>
-                <th>Judul</th>
-                <th>next (Film)</th>
-                <th>first_child (Jadwal)</th>
-                <th>Daftar Child (Jadwal &amp; next)</th>
-            </tr>
-        </thead>
-        <tbody>
+<div class="card" style="margin-bottom:18px;">
+    <h3 class="section-title">Diagram Pointer Interaktif (First &rarr; Parent &rarr; Child &rarr; None)</h3>
+    {% if daftar_film %}
+        <div style="margin-bottom:10px;">
+            <span class="badge badge-accent">First</span>
+            <span class="ml-arrow"> &rarr; Film {{ daftar_film[0].id_film }}</span>
+        </div>
+        <div class="ml-chain">
             {% for film in daftar_film %}
-                <tr>
-                    <td>{{ film.id_film }}</td>
-                    <td>{{ film.judul }}</td>
-                    <td>{% if film.next_id is not none %}Film {{ film.next_id }}{% else %}None{% endif %}</td>
-                    <td>{% if film.first_child_id is not none %}Jadwal {{ film.first_child_id }}{% else %}None{% endif %}</td>
-                    <td>
-                        {% if film.jadwal %}
-                            <ul>
-                                {% for j in film.jadwal %}
-                                    <li>
-                                        Jadwal {{ j.id_jadwal }} | Studio {{ j.id_studio }} | {{ j.tanggal }} {{ j.jam_tayang }} | Rp {{ j.harga }}
-                                        &rarr; next: {% if j.next_id is not none %}Jadwal {{ j.next_id }}{% else %}None{% endif %}
-                                    </li>
-                                {% endfor %}
-                            </ul>
-                        {% else %}
-                            None
-                        {% endif %}
-                    </td>
-                </tr>
+                <div class="ml-column">
+                    <div class="ml-node-parent">
+                        <strong>Film {{ film.id_film }}</strong>
+                        <div style="font-size:0.82rem;">{{ film.judul }}</div>
+                        <div class="muted" style="font-size:0.72rem; margin-top:4px;">
+                            next: {% if film.next_id is not none %}Film {{ film.next_id }}{% else %}None{% endif %} |
+                            first_child: {% if film.first_child_id is not none %}J{{ film.first_child_id }}{% else %}None{% endif %}
+                        </div>
+                    </div>
+                    <div class="ml-arrow">&darr;</div>
+                    {% for j in film.jadwal %}
+                        <div class="ml-node-child">
+                            <strong>Jadwal {{ j.id_jadwal }}</strong><br>
+                            Studio {{ j.id_studio }} &bull; {{ j.tanggal }} {{ j.jam_tayang }}<br>
+                            <span style="color:var(--adm-accent);">Rp {{ "{:,}".format(j.harga).replace(",", ".") }}</span>
+                            <div class="muted" style="font-size:0.7rem;">next: {% if j.next_id is not none %}J{{ j.next_id }}{% else %}None{% endif %}</div>
+                        </div>
+                        <div class="ml-arrow">&darr;</div>
+                    {% endfor %}
+                    <div class="ml-none">None</div>
+                </div>
+                {% if not loop.last %}
+                    <div class="ml-arrow" style="padding-top:26px;">&rarr;</div>
+                {% else %}
+                    <div class="ml-arrow" style="padding-top:26px;">&rarr; <span class="ml-none">None</span></div>
+                {% endif %}
             {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>Multilist masih kosong (First &rarr; None).</p>
-{% endif %}
+        </div>
+    {% else %}
+        <div class="empty-state">First &rarr; None (Multilist masih kosong).</div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3 class="section-title">Diagram Teks (ASCII)</h3>
+    <pre class="diagram-box">{{ diagram }}</pre>
+</div>
 {% endblock %}
